@@ -1,0 +1,70 @@
+name: Publish APK to AcadMind Website
+
+on:
+  workflow_run:
+    workflows: ["Build AcadMind Flutter APK"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Successful APK build workflow run ID"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: publish-acadmind-apk
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout website source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download APK build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: acadmind-universal-release
+          run-id: ${{ github.event_name == 'workflow_dispatch' && inputs.run_id || github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: downloaded-artifact
+
+      - name: Publish APK into Pages website
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find downloaded-artifact -type f -name '*.apk' -print -quit)"
+          if [ -z "$APK" ]; then
+            echo "No APK found in the workflow artifact."
+            find downloaded-artifact -maxdepth 3 -type f -print
+            exit 1
+          fi
+          mkdir -p website/downloads
+          cp "$APK" website/downloads/AcadMind.apk
+          test -s website/downloads/AcadMind.apk
+          echo "Published APK size: $(du -h website/downloads/AcadMind.apk | cut -f1)"
+
+      - name: Commit and push website APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add website/downloads/AcadMind.apk
+          if git diff --cached --quiet; then
+            echo "APK is already up to date."
+            exit 0
+          fi
+          git commit -m "Publish latest AcadMind Android APK"
+          git push origin HEAD:main
