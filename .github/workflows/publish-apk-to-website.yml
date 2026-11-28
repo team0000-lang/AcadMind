@@ -1,4 +1,4 @@
-name: Publish APK to AcadMind Website
+name: Publish AcadMind APK Release
 
 on:
   workflow_run:
@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: publish-acadmind-apk
+  group: publish-acadmind-release
   cancel-in-progress: false
 
 jobs:
@@ -25,46 +25,70 @@ jobs:
     if: (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout website source
+      - name: Checkout project metadata
         uses: actions/checkout@v4
         with:
           ref: main
-          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Download APK build artifact
+      - name: Download successful APK build artifact
         uses: actions/download-artifact@v4
         with:
           name: acadmind-universal-release
           run-id: ${{ github.event_name == 'workflow_dispatch' && inputs.run_id || github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
-          path: downloaded-artifact
+          path: release-input
 
-      - name: Publish APK into Pages website
+      - name: Prepare APK and release metadata
+        id: release
         shell: bash
         run: |
           set -euo pipefail
-          APK="$(find downloaded-artifact -type f -name '*.apk' -print -quit)"
+          APK="$(find release-input -type f -name '*.apk' -print -quit)"
           if [ -z "$APK" ]; then
-            echo "No APK found in the workflow artifact."
-            find downloaded-artifact -maxdepth 3 -type f -print
+            echo "No APK found in the successful build artifact."
+            find release-input -maxdepth 4 -type f -print
             exit 1
           fi
-          mkdir -p website/downloads
-          cp "$APK" website/downloads/AcadMind.apk
-          test -s website/downloads/AcadMind.apk
-          echo "Published APK size: $(du -h website/downloads/AcadMind.apk | cut -f1)"
 
-      - name: Commit and push website APK
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add website/downloads/AcadMind.apk
-          if git diff --cached --quiet; then
-            echo "APK is already up to date."
-            exit 0
+          VERSION="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | head -n 1 | tr -d '\r')"
+          if [ -z "$VERSION" ]; then
+            echo "Could not read the app version from pubspec.yaml."
+            exit 1
           fi
-          git commit -m "Publish latest AcadMind Android APK"
-          git push origin HEAD:main
+
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            BUILD_NUMBER="${{ github.event.workflow_run.run_number }}"
+            TARGET_SHA="${{ github.event.workflow_run.head_sha }}"
+          else
+            BUILD_NUMBER="${{ github.run_number }}"
+            TARGET_SHA="${{ github.sha }}"
+          fi
+
+          mkdir -p release-assets
+          cp "$APK" release-assets/AcadMind.apk
+          test -s release-assets/AcadMind.apk
+
+          TAG="v${VERSION}-build.${BUILD_NUMBER}"
+          echo "tag_name=$TAG" >> "$GITHUB_OUTPUT"
+          echo "release_name=AcadMind ${VERSION} (Build ${BUILD_NUMBER})" >> "$GITHUB_OUTPUT"
+          echo "target_sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
+          echo "APK size: $(du -h release-assets/AcadMind.apk | cut -f1)"
+          echo "Release tag: $TAG"
+
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release.outputs.tag_name }}
+          name: ${{ steps.release.outputs.release_name }}
+          target_commitish: ${{ steps.release.outputs.target_sha }}
+          body: |
+            Automated Android release of AcadMind.
+
+            - Download **AcadMind.apk** to install the latest Android version.
+            - Built by the AcadMind GitHub Actions workflow.
+          files: release-assets/AcadMind.apk
+          draft: false
+          prerelease: false
+          make_latest: true
+          fail_on_unmatched_files: true
