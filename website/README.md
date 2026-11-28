@@ -5,7 +5,7 @@ Static, responsive bilingual (Arabic/English) landing page for AcadMind.
 ## Cloudflare Pages deployment
 
 - Connect repository: `team0000-lang/AcadMind`
-- Production branch: `fix/ai-library-pdf-ingestion` (change to `main` after merging the website)
+- Production branch: `fix/ai-library-pdf-ingestion` (the repository branches are currently synchronized)
 - Framework preset: **None**
 - Build command: leave empty
 - Build output directory: `website`
@@ -15,6 +15,6 @@ The site is plain HTML/CSS/JS and requires no build step. The download button ch
 
 ## Domain
 
-Suggested Pages project name: `acadmind` → `https://acadmind.pages.dev` (subject to availability in Cloudflare).
+Live Cloudflare Pages URL: `https://acadmind-7v7.pages.dev`.
 
-Update the canonical URL in `robots.txt` and `sitemap.xml` if a different domain is selected.
+The canonical URL, `robots.txt`, and `sitemap.xml` are configured for `https://acadmind-7v7.pages.dev`.
