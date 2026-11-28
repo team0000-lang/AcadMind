@@ -968,34 +968,124 @@ class _SubjectsAdminState extends State<SubjectsAdmin> {
   }
 
   Future<void> _addDrive(Map s) async {
-    await _simpleForm('إضافة رابط ملفات المادة', [
-      ('اسم الملف أو المجلد', 'text'),
-      ('رابط Google Drive / Docs', 'url'),
-      ('الوصف (اختياري)', 'text'),
-    ], (v) async {
-      if (v[0].isEmpty) throw Exception('اسم الملف أو المجلد مطلوب');
-      if (!_validDriveUrl(v[1]))
-        throw Exception(
-            'الرابط يجب أن يكون من Google Drive أو Google Docs ويبدأ بـ https://');
-      await supabase.from('drive_folders').insert({
-        'subject_id': s['id'],
-        'academic_year_id': s['academic_year_id'],
-        'folder_name': v[0],
-        'folder_url': v[1],
-        'description': v[2].isEmpty ? null : v[2],
-        'is_active': true,
-      });
-      await _notifyProfiles(
-        type: 'material',
-        title: 'مادة جديدة',
-        body: 'تمت إضافة Material جديدة إلى ${s['name_en']}: ${v[0]}',
-        route: '/material',
-        data: {'subject_id': s['id']},
-        academicYearId: s['academic_year_id']?.toString(),
-        groupId: s['group_id']?.toString(),
-        sectionId: s['section_id']?.toString(),
-      );
-    });
+    final name = TextEditingController();
+    final url = TextEditingController();
+    final description = TextEditingController();
+    final lectures = List<Map<String, dynamic>>.from(await supabase
+        .from('lectures')
+        .select('id,title')
+        .eq('subject_id', s['id'])
+        .eq('is_active', true)
+        .isFilter('deleted_at', null)
+        .order('display_order'));
+    String? lectureId;
+    if (!mounted) return;
+    await showDialog(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+            builder: (ctx, setD) => AlertDialog(
+                  title: const Text('إضافة ملف أو مجلد للمادة'),
+                  content: SizedBox(
+                    width: 440,
+                    child: SingleChildScrollView(
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        TextField(
+                          controller: name,
+                          decoration: const InputDecoration(labelText: 'اسم الملف أو المجلد'),
+                        ),
+                        const SizedBox(height: 10),
+                        TextField(
+                          controller: url,
+                          keyboardType: TextInputType.url,
+                          textDirection: TextDirection.ltr,
+                          decoration: const InputDecoration(
+                            labelText: 'رابط Google Drive / Docs',
+                            prefixIcon: Icon(Icons.link_rounded),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        DropdownButtonFormField<String>(
+                          value: lectureId,
+                          isExpanded: true,
+                          decoration: const InputDecoration(labelText: 'المحاضرة المرتبط بها الملف (اختياري)'),
+                          items: [
+                            const DropdownMenuItem<String>(
+                              value: null,
+                              child: Text('ملف عام للمادة'),
+                            ),
+                            ...lectures.map((lecture) => DropdownMenuItem<String>(
+                              value: lecture['id'].toString(),
+                              child: Text(lecture['title'].toString(), overflow: TextOverflow.ellipsis),
+                            )),
+                          ],
+                          onChanged: (value) => setD(() => lectureId = value),
+                        ),
+                        const SizedBox(height: 10),
+                        TextField(
+                          controller: description,
+                          minLines: 2,
+                          maxLines: 3,
+                          decoration: const InputDecoration(labelText: 'الوصف (اختياري)'),
+                        ),
+                      ]),
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('إلغاء'),
+                    ),
+                    FilledButton(
+                      onPressed: () async {
+                        if (name.text.trim().isEmpty) {
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            const SnackBar(content: Text('اسم الملف أو المجلد مطلوب')),
+                          );
+                          return;
+                        }
+                        if (!_validDriveUrl(url.text)) {
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            const SnackBar(content: Text('الرابط يجب أن يكون من Google Drive أو Google Docs ويبدأ بـ https://')),
+                          );
+                          return;
+                        }
+                        try {
+                          await supabase.from('drive_folders').insert({
+                            'subject_id': s['id'],
+                            'academic_year_id': s['academic_year_id'],
+                            'folder_name': name.text.trim(),
+                            'folder_url': url.text.trim(),
+                            'description': description.text.trim().isEmpty ? null : description.text.trim(),
+                            'lecture_id': lectureId,
+                            'is_active': true,
+                          });
+                          await _notifyProfiles(
+                            type: 'material',
+                            title: 'ملف دراسي جديد',
+                            body: 'تمت إضافة ملف جديد إلى ${s['name_en']}: ${name.text.trim()}',
+                            route: '/material',
+                            data: {'subject_id': s['id'], 'lecture_id': lectureId},
+                            academicYearId: s['academic_year_id']?.toString(),
+                            groupId: s['group_id']?.toString(),
+                            sectionId: s['section_id']?.toString(),
+                          );
+                          if (ctx.mounted) Navigator.pop(ctx);
+                          reload();
+                        } catch (error) {
+                          if (ctx.mounted) {
+                            ScaffoldMessenger.of(ctx).showSnackBar(
+                              SnackBar(content: Text('تعذر حفظ الملف: $error')),
+                            );
+                          }
+                        }
+                      },
+                      child: const Text('حفظ الملف'),
+                    ),
+                  ],
+                )));
+    name.dispose();
+    url.dispose();
+    description.dispose();
   }
 
   @override
