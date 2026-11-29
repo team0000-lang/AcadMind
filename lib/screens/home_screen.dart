@@ -1210,6 +1210,17 @@ class _SchedulePageState extends State<SchedulePage> {
                   const Icon(Icons.cloud_off_rounded, size: 42),
                   const SizedBox(height: 12),
                   const Text('تعذر تحميل الجدول'),
+                  const SizedBox(height: 6),
+                  Text(
+                    snapshot.error.toString(),
+                    textAlign: TextAlign.center,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant,
+                      fontSize: 10,
+                    ),
+                  ),
                   const SizedBox(height: 10),
                   FilledButton.icon(
                     onPressed: reload,
