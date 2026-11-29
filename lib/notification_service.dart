@@ -194,7 +194,7 @@ class NotificationService {
           '$subject يبدأ الآن$where',
           lecture,
           startDetails,
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          androidScheduleMode: scheduleMode,
           matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
         );
         scheduledIds.add(id);
