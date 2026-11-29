@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -1828,6 +1829,7 @@ class _AiPageState extends State<AiPage> {
   final scroll = ScrollController();
   final messages = <Map<String, dynamic>>[];
   bool busy = false;
+  PlatformFile? attachment;
   String? subjectId;
   String? conversationId;
   late Future<List<Map<String, dynamic>>> subjectFuture;
@@ -2066,8 +2068,52 @@ class _AiPageState extends State<AiPage> {
     }
   }
 
+  Future<void> _pickAttachment() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf', 'txt', 'jpg', 'jpeg', 'png', 'webp'],
+        withData: true,
+        allowMultiple: false,
+      );
+      if (result == null) return;
+      final file = result.files.single;
+      final ext = (file.extension ?? '').toLowerCase();
+      final isPdf = ext == 'pdf';
+      final isText = ext == 'txt';
+      final isImage = ['jpg', 'jpeg', 'png', 'webp'].contains(ext);
+      final limit = isPdf ? 15 * 1024 * 1024 : isImage ? 4 * 1024 * 1024 : 2 * 1024 * 1024;
+      if (!isPdf && !isText && !isImage) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('الصيغ المدعومة: PDF و TXT والصور JPG و PNG و WEBP')),
+        );
+        return;
+      }
+      if (file.size > limit || file.bytes == null) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(file.bytes == null ? 'تعذر قراءة الملف، حاول مرة أخرى' : 'حجم المرفق أكبر من الحد المسموح')),
+        );
+        return;
+      }
+      if (mounted) setState(() => attachment = file);
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر اختيار المرفق: $error')),
+      );
+    }
+  }
+
   Future<void> send() async {
-    final question = input.text.trim();
+    final file = attachment;
+    final typedQuestion = input.text.trim();
+    final ext = (file?.extension ?? '').toLowerCase();
+    final question = [
+      typedQuestion,
+      if (ext == 'txt' && file?.bytes != null)
+        'محتوى الملف النصي المرفق:\\n${utf8.decode(file!.bytes!, allowMalformed: true)}',
+      if (typedQuestion.isEmpty && file != null)
+        'من فضلك حلل المرفق واشرح محتواه وأهم النقاط والأسئلة المحتملة.',
+    ].where((part) => part.trim().isNotEmpty).join('\\n\\n');
     if (question.isEmpty || busy) return;
     final session = supabase.auth.currentSession;
     if (session == null) {
@@ -2085,8 +2131,12 @@ class _AiPageState extends State<AiPage> {
       return;
     }
     setState(() {
-      messages.add({'role': 'user', 'content': question});
+      messages.add({
+        'role': 'user',
+        'content': file == null ? question : '$question\\n\\n📎 ${file.name}',
+      });
       busy = true;
+      attachment = null;
     });
     input.clear();
     _scrollToBottom();
@@ -2099,6 +2149,17 @@ class _AiPageState extends State<AiPage> {
           'subjectId': subjectId,
           'conversationId': conversationId,
           'retrieve': subjectId != null,
+          if (ext == 'pdf' && file != null) 'fileBase64': base64Encode(file.bytes!),
+          if (ext == 'pdf' && file != null) 'fileMimeType': 'application/pdf',
+          if (ext == 'pdf' && file != null) 'fileName': file.name,
+          if (['jpg', 'jpeg', 'png', 'webp'].contains(ext) && file != null)
+            'imageBase64': base64Encode(file.bytes!),
+          if (['jpg', 'jpeg', 'png', 'webp'].contains(ext) && file != null)
+            'imageMimeType': switch (ext) {
+              'png' => 'image/png',
+              'webp' => 'image/webp',
+              _ => 'image/jpeg',
+            },
         },
       );
       final data = Map<String, dynamic>.from(response.data as Map);
@@ -2299,7 +2360,34 @@ class _AiPageState extends State<AiPage> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-            child: Container(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (attachment != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 7),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.attach_file_rounded, size: 17),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            attachment!.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          tooltip: 'إزالة المرفق',
+                          onPressed: busy ? null : () => setState(() => attachment = null),
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                        ),
+                      ],
+                    ),
+                  ),
+                Container(
               padding: const EdgeInsets.fromLTRB(12, 7, 7, 7),
               decoration: BoxDecoration(
                 color: Theme.of(context).cardColor,
@@ -2318,6 +2406,11 @@ class _AiPageState extends State<AiPage> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
+                  IconButton(
+                    onPressed: busy ? null : _pickAttachment,
+                    tooltip: 'إرفاق صورة أو ملف',
+                    icon: const Icon(Icons.attach_file_rounded),
+                  ),
                   Expanded(
                     child: TextField(
                       controller: input,
@@ -2348,7 +2441,8 @@ class _AiPageState extends State<AiPage> {
                     ),
                   ),
                 ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
