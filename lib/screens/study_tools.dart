@@ -302,9 +302,6 @@ class _ToolWorkspacePageState extends State<ToolWorkspacePage>{
   }
   Future<void> generate()async{
     final value=controller.text.trim();
-    final attachmentText = attachmentFile?.extension?.toLowerCase() == 'txt'
-        ? '\n\nمحتوى الملف النصي المرفق:\n${utf8.decode(attachmentFile!.bytes!, allowMalformed: true)}'
-        : '';
     if(value.isEmpty && attachmentFile==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('اكتب سؤالك أو أرفق صورة أو ملفاً أولاً')));return;}
     if(widget.tool.title=='AI Study Assistant' && subjectId==null && attachmentFile==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('اختر المادة أو أرفق صورة أو ملفاً حتى يستطيع المساعد فهم سؤالك.')));return;}
     final session = supabase.auth.currentSession;
@@ -328,13 +325,14 @@ class _ToolWorkspacePageState extends State<ToolWorkspacePage>{
       final result=await supabase.functions.invoke('ai-chat',
         headers:{'Authorization':'Bearer ${session.accessToken}'},
         body:{
-        'question':'${widget.tool.prompt}\n\nمدخلات الطالب:\n${value.isEmpty?'حلل الملف المرفق بالكامل واستخرج أهم النقاط والأسئلة.':value}${attachmentText}${task=='quiz'?'\nأخرج JSON صالحاً فقط بلا Markdown وفق schema: {"title":"...","questions":[{"question":"...","options":["A","B","C","D"],"answer":"النص المطابق لأحد الخيارات","explanation":"..."}]} مع العدد والصعوبة المحددين.':task=='flashcards'?'\nأخرج JSON صالحاً فقط بلا Markdown وفق schema: {"title":"...","cards":[{"front":"سؤال","back":"إجابة"}]} مع 12 بطاقة.':''}${_toolSettingsPrompt()}${await _realContext(task)}',
+        'question':'${widget.tool.prompt}\n\nمدخلات الطالب:\n${value.isEmpty?'حلل الملف المرفق بالكامل واستخرج أهم النقاط والأسئلة.':value}${task=='quiz'?'\nأخرج JSON صالحاً فقط بلا Markdown وفق schema: {"title":"...","questions":[{"question":"...","options":["A","B","C","D"],"answer":"النص المطابق لأحد الخيارات","explanation":"..."}]} مع العدد والصعوبة المحددين.':task=='flashcards'?'\nأخرج JSON صالحاً فقط بلا Markdown وفق schema: {"title":"...","cards":[{"front":"سؤال","back":"إجابة"}]} مع 12 بطاقة.':''}${_toolSettingsPrompt()}${await _realContext(task)}',
         'task':task,
         'subjectId':subjectId,
         'retrieve':subjectId!=null,
         if(attachmentFile?.extension?.toLowerCase() == 'pdf') 'fileBase64':base64Encode(attachmentFile!.bytes!),
         if(attachmentFile?.extension?.toLowerCase() == 'pdf') 'fileMimeType':'application/pdf',
         if(attachmentFile?.extension?.toLowerCase() == 'pdf') 'fileName':attachmentFile!.name,
+        if(attachmentFile?.extension?.toLowerCase() == 'txt') 'textBase64':base64Encode(attachmentFile!.bytes!),
         if(['jpg','jpeg','png','webp'].contains(attachmentFile?.extension?.toLowerCase())) 'imageBase64':base64Encode(attachmentFile!.bytes!),
         if(['jpg','jpeg','png','webp'].contains(attachmentFile?.extension?.toLowerCase())) 'imageMimeType':switch(attachmentFile!.extension!.toLowerCase()){ 'png' => 'image/png', 'webp' => 'image/webp', _ => 'image/jpeg' },
         if(attachmentFile != null) 'fileName':attachmentFile!.name,
