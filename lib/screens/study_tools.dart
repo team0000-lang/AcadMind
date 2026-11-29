@@ -302,8 +302,11 @@ class _ToolWorkspacePageState extends State<ToolWorkspacePage>{
   }
   Future<void> generate()async{
     final value=controller.text.trim();
-    if(value.isEmpty && attachmentFile==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('اكتب سؤالك أو اختر ملف PDF أولاً')));return;}
-    if(widget.tool.title=='AI Study Assistant' && subjectId==null && attachmentFile==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('اختر المادة أو أرفق ملف PDF حتى يستطيع المساعد استخدام مصدر واضح للإجابة.')));return;}
+    final attachmentText = attachmentFile?.extension?.toLowerCase() == 'txt'
+        ? '\n\nمحتوى الملف النصي المرفق:\n${utf8.decode(attachmentFile!.bytes!, allowMalformed: true)}'
+        : '';
+    if(value.isEmpty && attachmentFile==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('اكتب سؤالك أو أرفق صورة أو ملفاً أولاً')));return;}
+    if(widget.tool.title=='AI Study Assistant' && subjectId==null && attachmentFile==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('اختر المادة أو أرفق صورة أو ملفاً حتى يستطيع المساعد فهم سؤالك.')));return;}
     final session = supabase.auth.currentSession;
     if(session == null){
       setState(()=>answer='جلسة الدخول غير موجودة. سجّل الدخول مرة أخرى لاستخدام أدوات الذكاء الاصطناعي.');
@@ -325,7 +328,7 @@ class _ToolWorkspacePageState extends State<ToolWorkspacePage>{
       final result=await supabase.functions.invoke('ai-chat',
         headers:{'Authorization':'Bearer ${session.accessToken}'},
         body:{
-        'question':'${widget.tool.prompt}\n\nمدخلات الطالب:\n${value.isEmpty?'حلل الملف المرفق بالكامل واستخرج أهم النقاط والأسئلة.':value}${task=='quiz'?'\nأخرج JSON صالحاً فقط بلا Markdown وفق schema: {"title":"...","questions":[{"question":"...","options":["A","B","C","D"],"answer":"النص المطابق لأحد الخيارات","explanation":"..."}]} مع العدد والصعوبة المحددين.':task=='flashcards'?'\nأخرج JSON صالحاً فقط بلا Markdown وفق schema: {"title":"...","cards":[{"front":"سؤال","back":"إجابة"}]} مع 12 بطاقة.':''}${_toolSettingsPrompt()}${await _realContext(task)}',
+        'question':'${widget.tool.prompt}\n\nمدخلات الطالب:\n${value.isEmpty?'حلل الملف المرفق بالكامل واستخرج أهم النقاط والأسئلة.':value}${attachmentText}${task=='quiz'?'\nأخرج JSON صالحاً فقط بلا Markdown وفق schema: {"title":"...","questions":[{"question":"...","options":["A","B","C","D"],"answer":"النص المطابق لأحد الخيارات","explanation":"..."}]} مع العدد والصعوبة المحددين.':task=='flashcards'?'\nأخرج JSON صالحاً فقط بلا Markdown وفق schema: {"title":"...","cards":[{"front":"سؤال","back":"إجابة"}]} مع 12 بطاقة.':''}${_toolSettingsPrompt()}${await _realContext(task)}',
         'task':task,
         'subjectId':subjectId,
         'retrieve':subjectId!=null,
