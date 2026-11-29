@@ -118,7 +118,7 @@ Deno.serve(async (request) => {
   const { data: { user }, error: userError } = await userClient.auth.getUser();
   if (userError || !user) return json({ error: "Invalid session" }, 401);
 
-  let body: { question?: unknown; conversationId?: unknown; subjectId?: unknown; lectureId?: unknown; retrieve?: unknown; task?: unknown; fileBase64?: unknown; fileMimeType?: unknown; fileName?: unknown; imageBase64?: unknown; imageMimeType?: unknown };
+  let body: { question?: unknown; conversationId?: unknown; subjectId?: unknown; lectureId?: unknown; retrieve?: unknown; task?: unknown; fileBase64?: unknown; fileMimeType?: unknown; fileName?: unknown; textBase64?: unknown; imageBase64?: unknown; imageMimeType?: unknown };
   try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
   if (typeof body.question !== "string" || body.question.trim().length < 1 || body.question.length > 12000) {
     return json({ error: "Question must contain 1–12000 characters" }, 400);
@@ -133,6 +133,24 @@ Deno.serve(async (request) => {
     }
     attachedFile = { mime_type: "application/pdf", data: body.fileBase64 };
   }
+  let attachedText: string | null = null;
+  if (body.textBase64 !== undefined) {
+    if (typeof body.textBase64 !== "string" || body.textBase64.length < 4 ||
+      body.textBase64.length > 1_400_000 ||
+      !/^[A-Za-z0-9+/]+={0,2}$/.test(body.textBase64)) {
+      return json({ error: "Invalid text attachment. TXT files must be 1 MB or smaller." }, 400);
+    }
+    try {
+      const binary = atob(body.textBase64);
+      if (binary.length > 1_000_000) return json({ error: "TXT attachment exceeds the 1 MB limit." }, 400);
+      const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+      attachedText = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+      if (!attachedText.trim()) return json({ error: "The TXT attachment is empty." }, 400);
+    } catch {
+      return json({ error: "Unable to read the TXT attachment." }, 400);
+    }
+  }
+
   let attachedImage: { mime_type: string; data: string } | null = null;
   if (body.imageBase64 !== undefined) {
     const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"];
@@ -232,6 +250,9 @@ Deno.serve(async (request) => {
     const userParts: Array<Record<string, unknown>> = [{ text: body.question.trim() }];
     if (attachedFile) userParts.push({ inline_data: attachedFile });
     if (attachedImage) userParts.push({ inline_data: attachedImage });
+    if (attachedText) userParts.push({
+      text: `Attached TXT file (${typeof body.fileName === "string" ? body.fileName.slice(0, 120) : "text document"}):\\n${attachedText}`,
+    });
     const result = await gemini([{ role: "user", parts: userParts }], system);
     const { error: saveError } = await userClient.from("ai_messages").insert({
       conversation_id: conversationId, user_id: user.id, role: "assistant",
