@@ -274,7 +274,7 @@ class _ToolWorkspacePageState extends State<ToolWorkspacePage>{
       final isPdf = ext == 'pdf';
       final isText = ext == 'txt';
       final isImage = ['jpg', 'jpeg', 'png', 'webp'].contains(ext);
-      final limit = isPdf ? 15 * 1024 * 1024 : isImage ? 4 * 1024 * 1024 : 2 * 1024 * 1024;
+      final limit = isPdf ? 15 * 1024 * 1024 : isImage ? 4 * 1024 * 1024 : 1 * 1024 * 1024;
       if (!isPdf && !isText && !isImage) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('الصيغ المدعومة: PDF و TXT والصور JPG و PNG و WEBP')),
@@ -283,7 +283,7 @@ class _ToolWorkspacePageState extends State<ToolWorkspacePage>{
       }
       if (file.size > limit) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(isPdf ? 'الحد الأقصى لملف PDF هو 15 ميجابايت' : isImage ? 'الحد الأقصى للصورة 4 ميجابايت' : 'الحد الأقصى لملف TXT هو 2 ميجابايت')),
+          SnackBar(content: Text(isPdf ? 'الحد الأقصى لملف PDF هو 15 ميجابايت' : isImage ? 'الحد الأقصى للصورة 4 ميجابايت' : 'الحد الأقصى لملف TXT هو 1 ميجابايت')),
         );
         return;
       }
