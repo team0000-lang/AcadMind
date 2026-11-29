@@ -251,7 +251,7 @@ Deno.serve(async (request) => {
     if (attachedFile) userParts.push({ inline_data: attachedFile });
     if (attachedImage) userParts.push({ inline_data: attachedImage });
     if (attachedText) userParts.push({
-      text: `Attached TXT file (${typeof body.fileName === "string" ? body.fileName.slice(0, 120) : "text document"}):\\n${attachedText}`,
+      text: `Attached TXT file (${typeof body.fileName === "string" ? body.fileName.slice(0, 120) : "text document"}):\n${attachedText}`,
     });
     const result = await gemini([{ role: "user", parts: userParts }], system);
     const { error: saveError } = await userClient.from("ai_messages").insert({
