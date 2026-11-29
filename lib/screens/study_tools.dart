@@ -179,7 +179,7 @@ class _ToolWorkspacePageState extends State<ToolWorkspacePage>{
   String explainerLevel='University';
   String quizDifficulty='Medium';
   int quizCount=8;
-  PlatformFile? pdfFile;
+  PlatformFile? attachmentFile;
   @override void initState(){super.initState();if (widget.initialPrompt != null) controller.text = widget.initialPrompt!;loadSubjects();}
   Future<void> loadSubjects() async {
     final userId = supabase.auth.currentUser?.id;
@@ -260,18 +260,50 @@ class _ToolWorkspacePageState extends State<ToolWorkspacePage>{
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذر حفظ النتيجة: $e')));}
     finally{if(mounted)setState(()=>busy=false);}
   }
-  Future<void> pickPdf() async {
-    final result=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['pdf'],withData:true);
-    if(result==null)return;
-    final file=result.files.single;
-    if(file.size>15*1024*1024){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('الحد الأقصى لملف PDF هو 15 ميجابايت')));return;}
-    if(file.bytes==null){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('تعذر قراءة الملف، حاول مرة أخرى')));return;}
-    setState(()=>pdfFile=file);
+  Future<void> pickAttachment() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf', 'txt', 'jpg', 'jpeg', 'png', 'webp'],
+        withData: true,
+        allowMultiple: false,
+      );
+      if (result == null) return;
+      final file = result.files.single;
+      final ext = (file.extension ?? '').toLowerCase();
+      final isPdf = ext == 'pdf';
+      final isText = ext == 'txt';
+      final isImage = ['jpg', 'jpeg', 'png', 'webp'].contains(ext);
+      final limit = isPdf ? 15 * 1024 * 1024 : isImage ? 4 * 1024 * 1024 : 2 * 1024 * 1024;
+      if (!isPdf && !isText && !isImage) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('الصيغ المدعومة: PDF و TXT والصور JPG و PNG و WEBP')),
+        );
+        return;
+      }
+      if (file.size > limit) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(isPdf ? 'الحد الأقصى لملف PDF هو 15 ميجابايت' : isImage ? 'الحد الأقصى للصورة 4 ميجابايت' : 'الحد الأقصى لملف TXT هو 2 ميجابايت')),
+        );
+        return;
+      }
+      if (file.bytes == null) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر قراءة الملف، حاول مرة أخرى')),
+        );
+        return;
+      }
+      setState(() => attachmentFile = file);
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر فتح الملفات: $error')),
+      );
+    }
   }
   Future<void> generate()async{
     final value=controller.text.trim();
-    if(value.isEmpty && pdfFile==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('اكتب سؤالك أو اختر ملف PDF أولاً')));return;}
-    if(widget.tool.title=='AI Study Assistant' && subjectId==null && pdfFile==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('اختر المادة أو أرفق ملف PDF حتى يستطيع المساعد استخدام مصدر واضح للإجابة.')));return;}
+    if(value.isEmpty && attachmentFile==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('اكتب سؤالك أو اختر ملف PDF أولاً')));return;}
+    if(widget.tool.title=='AI Study Assistant' && subjectId==null && attachmentFile==null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('اختر المادة أو أرفق ملف PDF حتى يستطيع المساعد استخدام مصدر واضح للإجابة.')));return;}
     final session = supabase.auth.currentSession;
     if(session == null){
       setState(()=>answer='جلسة الدخول غير موجودة. سجّل الدخول مرة أخرى لاستخدام أدوات الذكاء الاصطناعي.');
@@ -297,9 +329,12 @@ class _ToolWorkspacePageState extends State<ToolWorkspacePage>{
         'task':task,
         'subjectId':subjectId,
         'retrieve':subjectId!=null,
-        if(pdfFile!=null) 'fileBase64':base64Encode(pdfFile!.bytes!),
-        if(pdfFile!=null) 'fileMimeType':'application/pdf',
-        if(pdfFile!=null) 'fileName':pdfFile!.name,
+        if(attachmentFile?.extension?.toLowerCase() == 'pdf') 'fileBase64':base64Encode(attachmentFile!.bytes!),
+        if(attachmentFile?.extension?.toLowerCase() == 'pdf') 'fileMimeType':'application/pdf',
+        if(attachmentFile?.extension?.toLowerCase() == 'pdf') 'fileName':attachmentFile!.name,
+        if(['jpg','jpeg','png','webp'].contains(attachmentFile?.extension?.toLowerCase())) 'imageBase64':base64Encode(attachmentFile!.bytes!),
+        if(['jpg','jpeg','png','webp'].contains(attachmentFile?.extension?.toLowerCase())) 'imageMimeType':switch(attachmentFile!.extension!.toLowerCase()){ 'png' => 'image/png', 'webp' => 'image/webp', _ => 'image/jpeg' },
+        if(attachmentFile != null) 'fileName':attachmentFile!.name,
       });
       final data=Map<String,dynamic>.from(result.data as Map);
       final text=(data['answer']??data['error']??'لم يصل رد من المساعد.').toString();
@@ -439,8 +474,20 @@ class _ToolWorkspacePageState extends State<ToolWorkspacePage>{
         TextField(controller:controller,minLines:7,maxLines:14,textDirection:TextDirection.rtl,decoration:InputDecoration(hintText:widget.tool.hint,alignLabelWithHint:true)),
         if(true)...[
           const SizedBox(height:10),
-          OutlinedButton.icon(onPressed:busy?null:pickPdf,icon:const Icon(Icons.upload_file_rounded),label:Text(pdfFile==null?'اختيار ملف PDF':'تغيير الملف: ${pdfFile!.name}')),
-          if(pdfFile!=null) Text('تم اختيار ${pdfFile!.name} • ${(pdfFile!.size/1024/1024).toStringAsFixed(1)} MB',style:TextStyle(color:colors.onSurfaceVariant,fontSize:11)),
+          OutlinedButton.icon(
+            onPressed: busy ? null : pickAttachment,
+            icon: const Icon(Icons.attach_file_rounded),
+            label: Text(attachmentFile == null ? 'إرفاق صورة أو ملف' : 'تغيير المرفق: ${attachmentFile!.name}'),
+          ),
+          if (attachmentFile != null)
+            Row(children: [
+              Expanded(child: Text('تم إرفاق ${attachmentFile!.name} • ${(attachmentFile!.size/1024/1024).toStringAsFixed(1)} MB', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11), maxLines: 2, overflow: TextOverflow.ellipsis)),
+              IconButton(tooltip: 'إزالة المرفق', onPressed: busy ? null : () => setState(() => attachmentFile = null), icon: const Icon(Icons.close_rounded)),
+            ]),
+          const Padding(
+            padding: EdgeInsets.only(top: 5),
+            child: Text('يدعم PDF و TXT والصور JPG و PNG و WEBP', style: TextStyle(fontSize: 10, color: Colors.grey)),
+          ),
         ],
         const SizedBox(height:12),
         SizedBox(height:50,child:FilledButton.icon(onPressed:busy?null:generate,icon:busy?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2,color:Colors.white)):const Icon(Icons.auto_awesome_rounded),label:Text(busy?'جاري التحليل...':'ابدأ الآن'),style:FilledButton.styleFrom(shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16))))),
