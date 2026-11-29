@@ -22,10 +22,13 @@ class NotificationService {
       iOS: DarwinInitializationSettings(),
     );
     await _plugin.initialize(settings);
-    await _plugin
+    final android = _plugin
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
-        ?.requestNotificationsPermission();
+            AndroidFlutterLocalNotificationsPlugin>();
+    await android?.requestNotificationsPermission();
+    // Exact alarms are needed for reliable minute-level lecture reminders
+    // on Android 12+. If the user declines, retain an inexact fallback.
+    await android?.requestExactAlarmsPermission();
     _ready = true;
   }
 
@@ -116,6 +119,13 @@ class NotificationService {
     if (!beforeEnabled && !startEnabled) return;
 
     final now = tz.TZDateTime.now(tz.local);
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    final canUseExact = await android?.canScheduleExactNotifications() ?? false;
+    final scheduleMode = canUseExact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
     final scheduledIds = <int>[];
 
     for (final row in rows) {
@@ -170,7 +180,7 @@ class NotificationService {
           'فاضل $reminderMinutes دقيقة على $subject$where',
           reminder,
           beforeDetails,
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          androidScheduleMode: scheduleMode,
           matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
         );
         scheduledIds.add(id);
