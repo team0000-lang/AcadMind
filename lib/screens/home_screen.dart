@@ -2110,10 +2110,10 @@ class _AiPageState extends State<AiPage> {
     final question = [
       typedQuestion,
       if (ext == 'txt' && file?.bytes != null)
-        'محتوى الملف النصي المرفق:\\n${utf8.decode(file!.bytes!, allowMalformed: true)}',
+        'محتوى الملف النصي المرفق:\n${utf8.decode(file!.bytes!, allowMalformed: true)}',
       if (typedQuestion.isEmpty && file != null)
         'من فضلك حلل المرفق واشرح محتواه وأهم النقاط والأسئلة المحتملة.',
-    ].where((part) => part.trim().isNotEmpty).join('\\n\\n');
+    ].where((part) => part.trim().isNotEmpty).join('\n\n');
     if (question.isEmpty || busy) return;
     final session = supabase.auth.currentSession;
     if (session == null) {
@@ -2133,7 +2133,7 @@ class _AiPageState extends State<AiPage> {
     setState(() {
       messages.add({
         'role': 'user',
-        'content': file == null ? question : '$question\\n\\n📎 ${file.name}',
+        'content': file == null ? question : '$question\n\n📎 ${file.name}',
       });
       busy = true;
       attachment = null;
