@@ -2120,8 +2120,6 @@ class _AiPageState extends State<AiPage> {
     final ext = (file?.extension ?? '').toLowerCase();
     final question = [
       typedQuestion,
-      if (ext == 'txt' && file?.bytes != null)
-        'محتوى الملف النصي المرفق:\n${utf8.decode(file!.bytes!, allowMalformed: true)}',
       if (typedQuestion.isEmpty && file != null)
         'من فضلك حلل المرفق واشرح محتواه وأهم النقاط والأسئلة المحتملة.',
     ].where((part) => part.trim().isNotEmpty).join('\n\n');
@@ -2163,6 +2161,7 @@ class _AiPageState extends State<AiPage> {
           if (ext == 'pdf' && file != null) 'fileBase64': base64Encode(file.bytes!),
           if (ext == 'pdf' && file != null) 'fileMimeType': 'application/pdf',
           if (ext == 'pdf' && file != null) 'fileName': file.name,
+          if (ext == 'txt' && file != null) 'textBase64': base64Encode(file.bytes!),
           if (['jpg', 'jpeg', 'png', 'webp'].contains(ext) && file != null)
             'imageBase64': base64Encode(file.bytes!),
           if (['jpg', 'jpeg', 'png', 'webp'].contains(ext) && file != null)
