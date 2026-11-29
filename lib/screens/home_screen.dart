@@ -1163,8 +1163,11 @@ class _SchedulePageState extends State<SchedulePage> {
   }
 
   Future<List<Map<String, dynamic>>> loadSchedule() async {
+    // Timetable rendering must never depend on notification scheduling.
     final rows = await AcadMindData.schedule();
-    await NotificationService.instance.syncSchedule(rows);
+    NotificationService.instance.syncSchedule(rows).catchError((error) {
+      debugPrint('AcadMind schedule notification sync failed: $error');
+    });
     return rows;
   }
 
