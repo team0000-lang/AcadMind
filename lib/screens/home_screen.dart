@@ -2093,7 +2093,7 @@ class _AiPageState extends State<AiPage> {
       final isPdf = ext == 'pdf';
       final isText = ext == 'txt';
       final isImage = ['jpg', 'jpeg', 'png', 'webp'].contains(ext);
-      final limit = isPdf ? 15 * 1024 * 1024 : isImage ? 4 * 1024 * 1024 : 2 * 1024 * 1024;
+      final limit = isPdf ? 15 * 1024 * 1024 : isImage ? 4 * 1024 * 1024 : 1 * 1024 * 1024;
       if (!isPdf && !isText && !isImage) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('الصيغ المدعومة: PDF و TXT والصور JPG و PNG و WEBP')),
@@ -2162,6 +2162,7 @@ class _AiPageState extends State<AiPage> {
           if (ext == 'pdf' && file != null) 'fileMimeType': 'application/pdf',
           if (ext == 'pdf' && file != null) 'fileName': file.name,
           if (ext == 'txt' && file != null) 'textBase64': base64Encode(file.bytes!),
+          if (ext == 'txt' && file != null) 'fileName': file.name,
           if (['jpg', 'jpeg', 'png', 'webp'].contains(ext) && file != null)
             'imageBase64': base64Encode(file.bytes!),
           if (['jpg', 'jpeg', 'png', 'webp'].contains(ext) && file != null)
