@@ -106,8 +106,22 @@ jobs:
                   permissions.append('    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />')
               if 'android.permission.SCHEDULE_EXACT_ALARM' not in t:
                   permissions.append('    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />')
+              if 'android.permission.RECEIVE_BOOT_COMPLETED' not in t:
+                  permissions.append('    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />')
               if permissions:
                   t = t.replace('<application', chr(10).join(permissions) + chr(10) + '    <application', 1)
+
+              receivers = """        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+                      <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+                          <intent-filter>
+                              <action android:name="android.intent.action.BOOT_COMPLETED" />
+                              <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                              <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                              <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+                          </intent-filter>
+                      </receiver>"""
+              if 'ScheduledNotificationBootReceiver' not in t:
+                  t = t.replace('</application>', receivers + chr(10) + '    </application>', 1)
               manifest.write_text(t)
 
           icon_source = Path('assets/branding/acadmind_icon.png')
