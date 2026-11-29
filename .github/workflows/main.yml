@@ -104,6 +104,8 @@ jobs:
                   permissions.append('    <uses-permission android:name="android.permission.INTERNET" />')
               if 'android.permission.POST_NOTIFICATIONS' not in t:
                   permissions.append('    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />')
+              if 'android.permission.SCHEDULE_EXACT_ALARM' not in t:
+                  permissions.append('    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />')
               if permissions:
                   t = t.replace('<application', chr(10).join(permissions) + chr(10) + '    <application', 1)
               manifest.write_text(t)
