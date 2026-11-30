@@ -2212,71 +2212,78 @@ class AiToolsAdmin extends StatefulWidget {
 }
 class _AiToolsAdminState extends State<AiToolsAdmin> {
   Future<List<AiToolConfig>> _load() => UiConfigService.aiTools();
+
   Future<void> _add() async {
-    final id = TextEditingController(), name = TextEditingController();
-    final description = TextEditingController(), route = TextEditingController();
-    await showDialog(context: context, builder: (ctx) => AlertDialog(
+    final id=TextEditingController(), name=TextEditingController(), description=TextEditingController(), route=TextEditingController();
+    await showDialog(context: context, builder: (ctx)=>AlertDialog(
       title: const Text('Add AI Tool'),
-      content: SizedBox(width: 460, child: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextField(controller: id, decoration: const InputDecoration(labelText: 'ID')),
-        TextField(controller: name, decoration: const InputDecoration(labelText: 'Name')),
-        TextField(controller: description, decoration: const InputDecoration(labelText: 'Description')),
-        TextField(controller: route, decoration: const InputDecoration(labelText: 'Route key')),
+      content: SizedBox(width:460, child: Column(mainAxisSize:MainAxisSize.min, children:[
+        TextField(controller:id, decoration:const InputDecoration(labelText:'ID')),
+        TextField(controller:name, decoration:const InputDecoration(labelText:'Name')),
+        TextField(controller:description, decoration:const InputDecoration(labelText:'Description')),
+        TextField(controller:route, decoration:const InputDecoration(labelText:'Route key')),
       ])),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-        FilledButton(onPressed: () async {
-          if (id.text.trim().isEmpty || name.text.trim().isEmpty || route.text.trim().isEmpty) return;
-          await UiConfigService.addAiTool(
-            id: id.text.trim(), name: name.text.trim(), description: description.text.trim(),
-            iconKey: 'auto_awesome', routeKey: route.text.trim(), category: 'Study', order: 99,
-          );
-          if (ctx.mounted) Navigator.pop(ctx);
-          if (mounted) setState(() {});
-          widget.onChanged();
-        }, child: const Text('Add')),
+      actions:[
+        TextButton(onPressed:()=>Navigator.pop(ctx), child:const Text('Cancel')),
+        FilledButton(onPressed:()async{
+          if(id.text.trim().isEmpty||name.text.trim().isEmpty||route.text.trim().isEmpty)return;
+          await UiConfigService.addAiTool(id:id.text.trim(),name:name.text.trim(),description:description.text.trim(),iconKey:'auto_awesome',routeKey:route.text.trim(),category:'Study',order:99);
+          if(ctx.mounted)Navigator.pop(ctx);
+          if(mounted)setState((){}); widget.onChanged();
+        },child:const Text('Add'))
       ],
     ));
   }
-  @override Widget build(BuildContext context) => FutureBuilder<List<AiToolConfig>>(
-    future: _load(),
-    builder: (context, snap) {
-      if (!snap.hasData) return const Center(child: CircularProgressIndicator());
-      final rows = snap.data!;
-      return Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-          child: Row(children: [
-            const Expanded(child: Text('AI Tools Management', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900))),
-            FilledButton.icon(onPressed: _add, icon: const Icon(Icons.add), label: const Text('Add AI Tool')),
-          ]),
-        ),
-        Expanded(child: ReorderableListView.builder(
-          padding: const EdgeInsets.all(16), itemCount: rows.length,
-          onReorder: (oldIndex, newIndex) async {
-            if (newIndex > oldIndex) newIndex--;
-            final copy = [...rows]; final item = copy.removeAt(oldIndex); copy.insert(newIndex, item);
-            for (var i = 0; i < copy.length; i++) await UiConfigService.updateAiTool(copy[i].id, order: i);
-            if (mounted) setState(() {}); widget.onChanged();
+
+  Future<void> _rename(AiToolConfig tool) async {
+    final c=TextEditingController(text:tool.name);
+    await showDialog(context:context,builder:(ctx)=>AlertDialog(
+      title:const Text('Edit AI Tool'),
+      content:TextField(controller:c,decoration:const InputDecoration(labelText:'Display name')),
+      actions:[
+        TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Cancel')),
+        FilledButton(onPressed:()async{await UiConfigService.updateAiTool(tool.id,name:c.text.trim());if(ctx.mounted)Navigator.pop(ctx);if(mounted)setState((){});widget.onChanged();},child:const Text('Save'))
+      ]));
+    c.dispose();
+  }
+
+  @override Widget build(BuildContext context)=>FutureBuilder<List<AiToolConfig>>(
+    future:_load(),
+    builder:(context,snap){
+      if(!snap.hasData)return const Center(child:CircularProgressIndicator());
+      final rows=snap.data!;
+      return Column(children:[
+        Padding(padding:const EdgeInsets.fromLTRB(16,14,16,6),child:Row(children:[
+          const Expanded(child:Text('AI Tools Management',style:TextStyle(fontSize:20,fontWeight:FontWeight.w900))),
+          FilledButton.icon(onPressed:_add,icon:const Icon(Icons.add),label:const Text('Add AI Tool'))
+        ])),
+        const Padding(padding:EdgeInsets.symmetric(horizontal:16,vertical:3),child:Align(alignment:Alignment.centerLeft,child:Text('Turn on “Home Quick Access” to show selected tools on the main screen. Drag to change their order.',style:TextStyle(fontSize:11)))),
+        Expanded(child:ReorderableListView.builder(
+          padding:const EdgeInsets.all(16),itemCount:rows.length,
+          onReorder:(oldIndex,newIndex)async{
+            if(newIndex>oldIndex)newIndex--;
+            final copy=[...rows];final item=copy.removeAt(oldIndex);copy.insert(newIndex,item);
+            for(var i=0;i<copy.length;i++)await UiConfigService.updateAiTool(copy[i].id,order:i,homeOrder:i);
+            if(mounted)setState((){});widget.onChanged();
           },
-          itemBuilder: (context, i) => Card(
-            key: ValueKey(rows[i].id),
-            child: ListTile(
-              leading: CircleAvatar(child: Icon(iconFromKey(rows[i].iconKey))),
-              title: Text(rows[i].name, style: const TextStyle(fontWeight: FontWeight.w800)),
-              subtitle: Text(rows[i].description),
-              trailing: Switch(
-                value: rows[i].enabled,
-                onChanged: (v) async {
-                  await UiConfigService.updateAiTool(rows[i].id, enabled: v);
-                  if (mounted) setState(() {});
-                  widget.onChanged();
-                },
-              ),
-            ),
-          ),
-        )),
+          itemBuilder:(context,i)=>Card(key:ValueKey(rows[i].id),child:ListTile(
+            leading:CircleAvatar(child:Icon(iconFromKey(rows[i].iconKey))),
+            title:Text(rows[i].name,style:const TextStyle(fontWeight:FontWeight.w800)),
+            subtitle:Text(rows[i].description),
+            onTap:()=>_rename(rows[i]),
+            trailing:SizedBox(width:150,child:Row(mainAxisAlignment:MainAxisAlignment.end,children:[
+              const Text('Home',style:TextStyle(fontSize:10,fontWeight:FontWeight.w800)),
+              Switch(value:rows[i].showOnHome,onChanged:(v)async{
+                await UiConfigService.updateAiTool(rows[i].id,showOnHome:v,homeOrder:i);
+                if(mounted)setState((){});widget.onChanged();
+              }),
+              Switch(value:rows[i].enabled,onChanged:(v)async{
+                await UiConfigService.updateAiTool(rows[i].id,enabled:v);
+                if(mounted)setState((){});widget.onChanged();
+              })
+            ]))
+          ))
+        ))
       ]);
-    },
-  );
+    });
 }
