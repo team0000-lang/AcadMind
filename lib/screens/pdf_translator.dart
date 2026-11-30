@@ -44,11 +44,11 @@ class _PdfTranslatorPageState extends State<PdfTranslatorPage> {
       if (result == null) return;
       final selected = result.files.single;
       if (selected.size > 15 * 1024 * 1024) {
-        _message('الحد الأقصى لحجم الملف 15 MB');
+        _message('Maximum file size is 15 MB');
         return;
       }
       if (selected.bytes == null) {
-        _message('تعذرت قراءة الملف. حاول اختيار الملف مرة أخرى.');
+        _message('Unable to read the file. Try selecting it again.');
         return;
       }
       setState(() {
@@ -75,7 +75,7 @@ class _PdfTranslatorPageState extends State<PdfTranslatorPage> {
     } catch (e) {
       if (mounted) setState(() {
         _loading = false;
-        _error = 'تعذر فتح ملف PDF. قد يكون محمياً بكلمة مرور أو تالفاً.';
+        _error = 'تعذر Open ملف PDF. قد يكون محمياً بكلمة مرور OR تالفاً.';
       });
     }
   }
@@ -112,11 +112,11 @@ class _PdfTranslatorPageState extends State<PdfTranslatorPage> {
     final bytes = _pageBytes;
     final session = Supabase.instance.client.auth.currentSession;
     if (bytes == null || session == null) {
-      _message('سجّل الدخول وافتح ملف PDF أولاً.');
+      _message('سجّل الدخول واOpen ملف PDF ORلاً.');
       return;
     }
     if (bytes.length > 4 * 1024 * 1024) {
-      _message('حجم صورة الصفحة كبير. جرّب تصغير الصفحة أو استخدام ملف أخف.');
+      _message('حجم صورة الصفحة كبير. جرّب تصغير الصفحة OR استخدام ملف أخف.');
       return;
     }
     setState(() {
@@ -169,7 +169,7 @@ class _PdfTranslatorPageState extends State<PdfTranslatorPage> {
       });
     } on FunctionException catch (e) {
       final details = e.details is Map ? (e.details as Map)['error']?.toString() : null;
-      if (mounted) setState(() => _error = details ?? 'تعذر الاتصال بخدمة الترجمة. حاول مرة أخرى.');
+      if (mounted) setState(() => _error = details ?? 'Unable to connect to the translation service. Try again.');
     } catch (e) {
       if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -274,7 +274,7 @@ class _PdfTranslatorPageState extends State<PdfTranslatorPage> {
         actions: [
           if (_translations.isNotEmpty)
             IconButton(
-              tooltip: _showTranslation ? 'إظهار الأصل' : 'إظهار الترجمة',
+              tooltip: _showTranslation ? 'Show original' : 'Show translation',
               onPressed: () => setState(() => _showTranslation = !_showTranslation),
               icon: Icon(_showTranslation ? Icons.visibility_off_rounded : Icons.visibility_rounded),
             ),
@@ -298,9 +298,9 @@ class _PdfTranslatorPageState extends State<PdfTranslatorPage> {
               children: [
                 Icon(Icons.translate_rounded, color: Colors.white, size: 28),
                 SizedBox(height: 10),
-                Text('افهم الصفحة من غير ما تفقد ترتيبها', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+                Text('Understand the page without losing its layout', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
                 SizedBox(height: 5),
-                Text('ترجمة مبسطة تظهر فوق مواضع النص الأصلي داخل الصفحة.', style: TextStyle(color: Colors.white70, height: 1.5)),
+                Text('A simplified translation appears over the original text positions.', style: TextStyle(color: Colors.white70, height: 1.5)),
               ],
             ),
           ),
@@ -308,18 +308,18 @@ class _PdfTranslatorPageState extends State<PdfTranslatorPage> {
           OutlinedButton.icon(
             onPressed: _loading || _translating ? null : _pickPdf,
             icon: const Icon(Icons.upload_file_rounded),
-            label: Text(_file == null ? 'اختيار ملف PDF' : 'تغيير الملف • ${_file!.name}'),
+            label: Text(_file == null ? 'Choose PDF' : 'Change file • ${_file!.name}'),
           ),
           if (_file != null) ...[
             const SizedBox(height: 8),
             Text('${_file!.name}  •  $_pageCount صفحة', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
             DropdownButtonFormField<String>(
               value: _level,
-              decoration: const InputDecoration(labelText: 'مستوى الترجمة', prefixIcon: Icon(Icons.tune_rounded)),
+              decoration: const InputDecoration(labelText: 'Translation level', prefixIcon: Icon(Icons.tune_rounded)),
               items: const [
-                DropdownMenuItem(value: 'Simple', child: Text('مبسطة جداً • للمذاكرة السريعة')),
-                DropdownMenuItem(value: 'University', child: Text('جامعية واضحة')),
-                DropdownMenuItem(value: 'Precise', child: Text('دقيقة مع الحفاظ على المصطلحات')),
+                DropdownMenuItem(value: 'Simple', child: Text('Very simple • for quick study')),
+                DropdownMenuItem(value: 'University', child: Text('Clear university level')),
+                DropdownMenuItem(value: 'Precise', child: Text('Precise with terminology preserved')),
               ],
               onChanged: _translating ? null : (value) => setState(() => _level = value ?? _level),
             ),
@@ -328,12 +328,12 @@ class _PdfTranslatorPageState extends State<PdfTranslatorPage> {
               children: [
                 Expanded(child: OutlinedButton.icon(
                   onPressed: _page > 1 && !_loading && !_translating ? () => _changePage(_page - 1) : null,
-                  icon: const Icon(Icons.chevron_left_rounded), label: const Text('السابقة'),
+                  icon: const Icon(Icons.chevron_left_rounded), label: const Text('Previous'),
                 )),
                 Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('$_page / $_pageCount', style: const TextStyle(fontWeight: FontWeight.w800))),
                 Expanded(child: OutlinedButton.icon(
                   onPressed: _page < _pageCount && !_loading && !_translating ? () => _changePage(_page + 1) : null,
-                  icon: const Icon(Icons.chevron_right_rounded), label: const Text('التالية'),
+                  icon: const Icon(Icons.chevron_right_rounded), label: const Text('Next'),
                 )),
               ],
             ),
@@ -342,13 +342,13 @@ class _PdfTranslatorPageState extends State<PdfTranslatorPage> {
               child: FilledButton.icon(
                 onPressed: _pageBytes == null || _loading || _translating ? null : _translatePage,
                 icon: _translating ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.auto_awesome_rounded),
-                label: Text(_translating ? 'جاري ترجمة الصفحة...' : _translations.isEmpty ? 'ترجم الصفحة الحالية' : 'إعادة ترجمة الصفحة'),
+                label: Text(_translating ? 'Translating page...' : _translations.isEmpty ? 'Translate current page' : 'Translate page again'),
               ),
             ),
             if (_translations.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text('${_translations.length} موضع ترجمة • اضغط أيقونة العين لإظهار الأصل أو الترجمة', style: TextStyle(color: colors.primary, fontSize: 11, fontWeight: FontWeight.w700)),
+                child: Text('${_translations.length} موضع ترجمة • اضغط أيقونة العين لShow original OR الترجمة', style: TextStyle(color: colors.primary, fontSize: 11, fontWeight: FontWeight.w700)),
               ),
           ],
           if (_loading) const Padding(padding: EdgeInsets.all(22), child: Center(child: CircularProgressIndicator())),
