@@ -18,6 +18,7 @@ import 'study_tools.dart';
 import 'student_setup_screen.dart';
 import 'academic_hub.dart';
 import '../app_preferences.dart';
+import '../ui_config.dart';
 import 'notification_center.dart';
 import 'notification_settings.dart';
 import 'subject_detail_page.dart';
@@ -31,11 +32,13 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int tab = 0;
   bool owner = false;
+  List<NavigationConfig> _navigationConfig = const [];
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadRole();
+    _loadUiConfig();
     _syncScheduleNotifications();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => UpdateService.check(context),
@@ -46,6 +49,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     try {
       final v = await AcadMindData.isOwner();
       if (mounted) setState(() => owner = v);
+    } catch (_) {}
+  }
+
+  Future<void> _loadUiConfig() async {
+    try {
+      final rows = await UiConfigService.navigation();
+      if (mounted) setState(() => _navigationConfig = rows);
     } catch (_) {}
   }
 
@@ -90,39 +100,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       if (owner) const OwnerPage(),
       const AcademicHubPage(),
     ];
-    final items = <_HomeNavItem>[
-      _HomeNavItem(Icons.home_rounded, Icons.home_rounded, 'الرئيسية', 0),
-      _HomeNavItem(
-        Icons.auto_stories_rounded,
-        Icons.auto_stories_rounded,
-        'المواد',
-        1,
-      ),
-      _HomeNavItem(
-        Icons.calendar_month_rounded,
-        Icons.calendar_month_rounded,
-        'الجدول',
-        2,
-      ),
-      _HomeNavItem(
-        Icons.auto_awesome_rounded,
-        Icons.auto_awesome_rounded,
-        'أدوات ذكية',
-        6,
-      ),
-      _HomeNavItem(
-        Icons.psychology_alt_rounded,
-        Icons.psychology_alt_rounded,
-        'AI',
-        4,
-      ),
-      _HomeNavItem(
-        Icons.account_circle_rounded,
-        Icons.account_circle_rounded,
-        'حسابي',
-        5,
-      ),
+    final fallbackItems = <_HomeNavItem>[
+      _HomeNavItem(Icons.home_rounded, Icons.home_rounded, 'Home', 0),
+      _HomeNavItem(Icons.auto_stories_rounded, Icons.auto_stories_rounded, 'Subjects', 1),
+      _HomeNavItem(Icons.calendar_month_rounded, Icons.calendar_month_rounded, 'Schedule', 2),
+      _HomeNavItem(Icons.auto_awesome_rounded, Icons.auto_awesome_rounded, 'AI Tools', 6),
+      _HomeNavItem(Icons.psychology_alt_rounded, Icons.psychology_alt_rounded, 'AI Assistant', 4),
+      _HomeNavItem(Icons.account_circle_rounded, Icons.account_circle_rounded, 'Profile', 5),
     ];
+    final items = _navigationConfig.isEmpty
+        ? fallbackItems
+        : _navigationConfig.map((c) {
+            final route = switch (c.routeKey) {
+              'home' => 0,
+              'subjects' => 1,
+              'schedule' => 2,
+              'ai_tools' => 6,
+              'ai_assistant' => 4,
+              'profile' => 5,
+              _ => 0,
+            };
+            return _HomeNavItem(iconFromKey(c.iconKey), iconFromKey(c.iconKey), c.title, route);
+          }).toList();
     return Scaffold(
       extendBody: false,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
