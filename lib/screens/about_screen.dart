@@ -9,7 +9,7 @@ class AboutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('حول التطبيق')),
+      appBar: AppBar(title: const Text('About the app')),
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
@@ -40,7 +40,7 @@ class AboutScreen extends StatelessWidget {
                 const SizedBox(height: 17),
                 const Text('AcadMind', style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 7),
-                const Text('ذاكر أذكى. أنجز أسرع.', style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w600)),
+                const Text('Study smarter. Achieve faster.', style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 17),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -53,9 +53,9 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 20),
           _AboutCard(
             icon: Icons.lightbulb_outline_rounded,
-            title: 'عن AcadMind',
+            title: 'About AcadMind',
             child: const Text(
-              'AcadMind هو رفيقك الأكاديمي الذكي، اتعمل علشان يجمع أدوات ومصادر المذاكرة في مكان واحد، ويساعدك تنظم وقتك، تفهم المواد، وتتعلم بطريقة أذكى وأسهل.',
+              'AcadMind is your smart academic companion, built to bring study tools and resources together, help you organize your time, understand your subjects, and learn more effectively.',
               textAlign: TextAlign.start,
               style: TextStyle(height: 1.8),
             ),
@@ -63,11 +63,11 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _AboutCard(
             icon: Icons.groups_2_outlined,
-            title: 'صُنع بكل شغف',
+            title: 'Made with passion',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('تم تصميم وتطوير AcadMind بواسطة', style: TextStyle(height: 1.7)),
+                const Text('AcadMind was designed and developed with care.', style: TextStyle(height: 1.7)),
                 const SizedBox(height: 8),
                 Container(
                   width: double.infinity,
@@ -81,7 +81,7 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _AboutCard(
             icon: Icons.volunteer_activism_outlined,
-            title: 'دعاؤنا',
+            title: 'Our prayer',
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
@@ -90,7 +90,7 @@ class AboutScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(18),
               ),
               child: const Text(
-                'اللهم بارك لنا في هذا العمل، واجعله علمًا نافعًا وأثرًا طيبًا، وانفع به كل طالب علم. اللهم ارزقنا الإخلاص والتوفيق والسداد، وافتح لنا أبواب الخير والنجاح، واجعل ما نقدمه سببًا في تيسير العلم ونفع الناس. آمين.',
+                'اللهم بارك لنا في هذا العمل، واجعله علمًا نافعًا وأثرًا طيبًا، وانفع به كل student علم. اللهم ارزقنا الإخلاص والتوفيق والسداد، واOpen لنا أبواب الخير والنجاح، واجعل ما نقدمه سببًا في تيسير العلم ونفع الناس. آمين.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 15, height: 2, fontWeight: FontWeight.w600),
               ),
@@ -99,14 +99,14 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _AboutCard(
             icon: Icons.rocket_launch_outlined,
-            title: 'رؤيتنا',
+            title: 'Our vision',
             child: const Text(
-              'نطمح إن AcadMind يكون مساحة تعليمية متكاملة تساعد كل طالب يوصل لهدفه بثقة، وتنقل تجربة المذاكرة لمرحلة أكثر تنظيمًا وذكاءً.',
+              'نطمح إن AcadMind يكون مساحة تعليمية متكاملة تساعد كل student يوصل لهدفه بثقة، وتنقل تجربة المذاكرة لمرحلة أكثر تنظيمًا وذكاءً.',
               style: TextStyle(height: 1.8),
             ),
           ),
           const SizedBox(height: 18),
-          const Center(child: Text('شكرًا لثقتك في AcadMind 💜', style: TextStyle(fontWeight: FontWeight.w800))),
+          const Center(child: Text('Thank you for trusting AcadMind 💜', style: TextStyle(fontWeight: FontWeight.w800))),
           const SizedBox(height: 6),
           Center(child: Text('Made with care by The Logics Team', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11))),
           const SizedBox(height: 20),
