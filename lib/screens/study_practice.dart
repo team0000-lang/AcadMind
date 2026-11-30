@@ -60,7 +60,7 @@ class _StudyPracticePageState extends State<StudyPracticePage> {
     if (!mounted) return;
     if (years.isEmpty) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('أضف سنة دراسية أولاً')));
+          .showSnackBar(const SnackBar(content: Text('أضف سنة دراسية ORلاً')));
       return;
     }
     final title = TextEditingController();
@@ -72,20 +72,20 @@ class _StudyPracticePageState extends State<StudyPracticePage> {
         builder: (dialogContext) => StatefulBuilder(
             builder: (context, setDialogState) => AlertDialog(
                   title: Text(
-                      kind == 'quiz' ? 'إنشاء اختبار' : 'إنشاء مجموعة بطاقات'),
+                      kind == 'quiz' ? 'Create quiz' : 'Create مجموعة Flashcards'),
                   content: Column(mainAxisSize: MainAxisSize.min, children: [
                     TextField(
                         controller: title,
                         decoration:
-                            const InputDecoration(labelText: 'العنوان')),
+                            const InputDecoration(labelText: 'Title')),
                     TextField(
                         controller: description,
-                        decoration: const InputDecoration(labelText: 'الوصف')),
+                        decoration: const InputDecoration(labelText: 'Description')),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
                         initialValue: yearId,
                         decoration:
-                            const InputDecoration(labelText: 'السنة الدراسية'),
+                            const InputDecoration(labelText: 'Academic year'),
                         items: [
                           for (final y in years)
                             DropdownMenuItem(
@@ -99,7 +99,7 @@ class _StudyPracticePageState extends State<StudyPracticePage> {
                   actions: [
                     TextButton(
                         onPressed: () => Navigator.pop(dialogContext),
-                        child: const Text('إلغاء')),
+                        child: const Text('Cancel')),
                     FilledButton(
                         onPressed: () async {
                           if (title.text.trim().length < 2) return;
@@ -122,10 +122,10 @@ class _StudyPracticePageState extends State<StudyPracticePage> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
                                       content: Text(
-                                          'تعذر إنشاء المحتوى. راجع صلاحيات المالك.')));
+                                          'تعذر Create الContent. راجع صلاحيات المالك.')));
                           }
                         },
-                        child: const Text('إنشاء')),
+                        child: const Text('Create')),
                   ],
                 )));
     title.dispose();
@@ -148,20 +148,20 @@ class _StudyPracticePageState extends State<StudyPracticePage> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: widget.showAppBar
-            ? AppBar(title: const Text('الاختبارات والبطاقات'), actions: [
+            ? AppBar(title: const Text('الQuizzes والFlashcards'), actions: [
                 IconButton(
                     onPressed: _refresh,
                     icon: const Icon(Icons.refresh_rounded),
-                    tooltip: 'تحديث'),
+                    tooltip: 'Refresh'),
                 if (_owner)
                   PopupMenuButton<String>(
                       onSelected: _create,
                       itemBuilder: (_) => const [
                             PopupMenuItem(
-                                value: 'quiz', child: Text('إنشاء اختبار')),
+                                value: 'quiz', child: Text('Create quiz')),
                             PopupMenuItem(
                                 value: 'deck',
-                                child: Text('إنشاء مجموعة بطاقات')),
+                                child: Text('Create مجموعة Flashcards')),
                           ]),
               ])
             : null,
@@ -171,7 +171,7 @@ class _StudyPracticePageState extends State<StudyPracticePage> {
               if (snapshot.connectionState != ConnectionState.done)
                 return const Center(child: CircularProgressIndicator());
               if (snapshot.hasError)
-                return const _PracticeEmpty('تعذر تحميل الاختبارات والبطاقات.');
+                return const _PracticeEmpty('تعذر تحميل الQuizzes والFlashcards.');
               final quizzes =
                   List<Map<String, dynamic>>.from(snapshot.data![0]);
               final decks = List<Map<String, dynamic>>.from(snapshot.data![1]);
@@ -179,9 +179,9 @@ class _StudyPracticePageState extends State<StudyPracticePage> {
                   length: 2,
                   child: Column(children: [
                     const TabBar(tabs: [
-                      Tab(text: 'الاختبارات', icon: Icon(Icons.quiz_outlined)),
+                      Tab(text: 'الQuizzes', icon: Icon(Icons.quiz_outlined)),
                       Tab(
-                          text: 'بطاقات المراجعة',
+                          text: 'Flashcards المراجعة',
                           icon: Icon(Icons.style_outlined))
                     ]),
                     Expanded(
@@ -197,8 +197,8 @@ class _StudyPracticePageState extends State<StudyPracticePage> {
       {required bool isQuiz}) {
     if (records.isEmpty)
       return _PracticeEmpty(_owner
-          ? 'لا يوجد محتوى بعد. أنشئ اختباراً أو مجموعة بطاقات من زر الإضافة.'
-          : 'لا توجد اختبارات أو بطاقات منشورة لك حالياً.');
+          ? 'لا يوجد Content بعد. أنشئ اختباراً OR مجموعة Flashcards من زر الإضافة.'
+          : 'لا توجد Quizzes OR Flashcards Publishedة لك حالياً.');
     return ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: records.length,
@@ -215,7 +215,7 @@ class _StudyPracticePageState extends State<StudyPracticePage> {
                 child: Icon(isQuiz ? Icons.quiz_rounded : Icons.style_rounded)),
             title: Text('${row['title']}',
                 style: const TextStyle(fontWeight: FontWeight.w800)),
-            subtitle: Text([subject, published ? 'منشور' : 'مسودة']
+            subtitle: Text([subject, published ? 'Published' : 'Draft']
                 .where((v) => v.isNotEmpty)
                 .join(' • ')),
             trailing: _owner
@@ -237,11 +237,11 @@ class _StudyPracticePageState extends State<StudyPracticePage> {
                           PopupMenuItem(
                               value: 'edit',
                               child: Text(
-                                  isQuiz ? 'إدارة الأسئلة' : 'إدارة البطاقات')),
+                                  isQuiz ? 'Manage questions' : 'إدارة الFlashcards')),
                           PopupMenuItem(
                               value: 'publish',
                               child: Text(
-                                  published ? 'إلغاء النشر' : 'نشر للطلاب')),
+                                  published ? 'Cancel النشر' : 'Publish to students')),
                         ])
                 : const Icon(Icons.chevron_right_rounded),
             onTap: _owner
@@ -306,7 +306,7 @@ class _QuizRunnerPageState extends State<QuizRunnerPage> {
     } catch (_) {
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('تعذر تسليم الاختبار. حاول مرة أخرى.')));
+            content: Text('تعذر تسليم الاختبار. حاول مرة Other.')));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -344,7 +344,7 @@ class _QuizRunnerPageState extends State<QuizRunnerPage> {
                   minHeight: 8,
                   borderRadius: BorderRadius.circular(8)),
               const SizedBox(height: 14),
-              Text('السؤال ${_index + 1} من ${questions.length}',
+              Text('Question ${_index + 1} من ${questions.length}',
                   style: TextStyle(
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w800)),
@@ -427,7 +427,7 @@ class _QuizResult extends StatelessWidget {
                         : Colors.red),
                 title: Text('${questions[i]['question']}'),
                 subtitle: Text(
-                    'الإجابة الصحيحة: ${results[i]['correctAnswer']}${(results[i]['explanation'] ?? '').toString().isEmpty ? '' : '\n${results[i]['explanation']}'}'))),
+                    'Correct answer: ${results[i]['correctAnswer']}${(results[i]['explanation'] ?? '').toString().isEmpty ? '' : '\n${results[i]['explanation']}'}'))),
       FilledButton(onPressed: onRestart, child: const Text('محاولة جديدة')),
     ]);
   }
@@ -459,7 +459,7 @@ class _QuizEditorPageState extends State<QuizEditorPage> {
     final answer = TextEditingController();
     final explanation = TextEditingController();
     final optionsText = TextEditingController(
-      text: 'الخيار الأول\nالخيار الثاني\nالخيار الثالث\nالخيار الرابع',
+      text: 'الخيار الORل\nالخيار الثاني\nالخيار الثالث\nالخيار الرابع',
     );
     var type = 'multiple_choice';
     var saved = false;
@@ -467,23 +467,23 @@ class _QuizEditorPageState extends State<QuizEditorPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('إضافة سؤال'),
+          title: const Text('Add question'),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               TextField(
                   controller: question,
                   minLines: 2,
                   maxLines: 4,
-                  decoration: const InputDecoration(labelText: 'السؤال')),
+                  decoration: const InputDecoration(labelText: 'Question')),
               DropdownButtonFormField<String>(
                 initialValue: type,
                 items: const [
                   DropdownMenuItem(
-                      value: 'multiple_choice', child: Text('اختيار من متعدد')),
+                      value: 'multiple_choice', child: Text('Multiple choice')),
                   DropdownMenuItem(
-                      value: 'true_false', child: Text('صح أو خطأ')),
+                      value: 'true_false', child: Text('صح OR خطأ')),
                   DropdownMenuItem(
-                      value: 'short_answer', child: Text('إجابة قصيرة')),
+                      value: 'short_answer', child: Text('Short answer')),
                 ],
                 onChanged: (value) =>
                     setDialogState(() => type = value ?? type),
@@ -494,21 +494,21 @@ class _QuizEditorPageState extends State<QuizEditorPage> {
                   minLines: 3,
                   maxLines: 5,
                   decoration: const InputDecoration(
-                      labelText: 'الخيارات — خيار في كل سطر'),
+                      labelText: 'Options — one option per line'),
                 ),
               TextField(
                   controller: answer,
                   decoration:
-                      const InputDecoration(labelText: 'الإجابة الصحيحة')),
+                      const InputDecoration(labelText: 'Correct answer')),
               TextField(
                   controller: explanation,
-                  decoration: const InputDecoration(labelText: 'شرح الإجابة')),
+                  decoration: const InputDecoration(labelText: 'Answer explanation')),
             ]),
           ),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('إلغاء')),
+                child: const Text('Cancel')),
             FilledButton(
               onPressed: () async {
                 if (question.text.trim().length < 2 ||
@@ -528,7 +528,7 @@ class _QuizEditorPageState extends State<QuizEditorPage> {
                   ScaffoldMessenger.of(dialogContext).showSnackBar(
                     const SnackBar(
                         content:
-                            Text('الإجابة الصحيحة يجب أن تطابق أحد الخيارات')),
+                            Text('Correct answer يجب أن تطابق أحد الخيارات')),
                   );
                   return;
                 }
@@ -551,11 +551,11 @@ class _QuizEditorPageState extends State<QuizEditorPage> {
                 } catch (_) {
                   if (dialogContext.mounted)
                     ScaffoldMessenger.of(dialogContext).showSnackBar(
-                      const SnackBar(content: Text('تعذر حفظ السؤال')),
+                      const SnackBar(content: Text('تعذر Save Question')),
                     );
                 }
               },
-              child: const Text('حفظ'),
+              child: const Text('Save'),
             ),
           ],
         ),
@@ -623,23 +623,23 @@ class _FlashcardEditorPageState extends State<FlashcardEditorPage> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('إضافة بطاقة'),
+        title: const Text('Add card'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(
               controller: front,
               decoration:
-                  const InputDecoration(labelText: 'السؤال / الوجه الأمامي')),
+                  const InputDecoration(labelText: 'Question / الوجه الأمامي')),
           TextField(
               controller: back,
               minLines: 2,
               maxLines: 4,
               decoration:
-                  const InputDecoration(labelText: 'الإجابة / الوجه الخلفي')),
+                  const InputDecoration(labelText: 'Answer / back')),
         ]),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('إلغاء')),
+              child: const Text('Cancel')),
           FilledButton(
             onPressed: () async {
               if (front.text.trim().isEmpty || back.text.trim().isEmpty) return;
@@ -659,11 +659,11 @@ class _FlashcardEditorPageState extends State<FlashcardEditorPage> {
               } catch (_) {
                 if (dialogContext.mounted)
                   ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    const SnackBar(content: Text('تعذر حفظ البطاقة')),
+                    const SnackBar(content: Text('تعذر Save البطاقة')),
                   );
               }
             },
-            child: const Text('حفظ'),
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -675,7 +675,7 @@ class _FlashcardEditorPageState extends State<FlashcardEditorPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      appBar: AppBar(title: Text('بطاقات: ${widget.deck['title']}'), actions: [
+      appBar: AppBar(title: Text('Flashcards: ${widget.deck['title']}'), actions: [
         IconButton(onPressed: _addCard, icon: const Icon(Icons.add))
       ]),
       body: FutureBuilder<List<Map<String, dynamic>>>(
@@ -684,11 +684,11 @@ class _FlashcardEditorPageState extends State<FlashcardEditorPage> {
             if (snapshot.connectionState != ConnectionState.done)
               return const Center(child: CircularProgressIndicator());
             if (snapshot.hasError)
-              return const _PracticeEmpty('تعذر تحميل البطاقات');
+              return const _PracticeEmpty('تعذر تحميل الFlashcards');
             final rows = snapshot.data ?? [];
             if (rows.isEmpty)
               return const _PracticeEmpty(
-                  'أضف بطاقات ثم انشر المجموعة للطلاب.');
+                  'أضف Flashcards ثم انشر Group للطلاب.');
             return ListView(children: [
               for (final row in rows)
                 ListTile(
@@ -744,7 +744,7 @@ class _FlashcardReviewPageState extends State<FlashcardReviewPage> {
     } catch (_) {
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('تعذر حفظ تقدم المراجعة')));
+            const SnackBar(content: Text('تعذر Save تقدم المراجعة')));
     }
   }
 
@@ -759,7 +759,7 @@ class _FlashcardReviewPageState extends State<FlashcardReviewPage> {
             }
             final cards = snapshot.data ?? const <Map<String, dynamic>>[];
             if (snapshot.hasError || cards.isEmpty) {
-              return const _PracticeEmpty('لا توجد بطاقات في هذه المجموعة.');
+              return const _PracticeEmpty('لا توجد Flashcards في هذه Group.');
             }
             final card = cards[_index.clamp(0, cards.length - 1)];
             return ListView(padding: const EdgeInsets.all(20), children: [
@@ -794,19 +794,19 @@ class _FlashcardReviewPageState extends State<FlashcardReviewPage> {
               OutlinedButton.icon(
                 onPressed: () => setState(() => _showAnswer = !_showAnswer),
                 icon: const Icon(Icons.flip_rounded),
-                label: Text(_showAnswer ? 'عرض السؤال' : 'إظهار الإجابة'),
+                label: Text(_showAnswer ? 'عرض Question' : 'Show answer'),
               ),
               if (_showAnswer)
                 Row(children: [
                   Expanded(
                       child: OutlinedButton(
                           onPressed: () => _mark(card, 'difficult'),
-                          child: const Text('صعبة'))),
+                          child: const Text('Difficult'))),
                   const SizedBox(width: 8),
                   Expanded(
                       child: FilledButton(
                           onPressed: () => _mark(card, 'known'),
-                          child: const Text('أعرفها'))),
+                          child: const Text('I know it'))),
                 ]),
               Row(children: [
                 TextButton(
