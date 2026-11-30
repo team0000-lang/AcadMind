@@ -45,7 +45,7 @@ class _AcademicYearsAdminState extends State<AcademicYearsAdmin> {
     final used = existing.map((g) => g['code'].toString()).toSet();
     final missing = ['G1', 'G2'].where((code) => !used.contains(code)).toList();
     if (missing.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تمت إضافة G1 و G2 بالفعل لهذه الفرقة.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('G1 and G2 have already been added for this year.')));
       return;
     }
     String code = missing.first;
@@ -53,7 +53,7 @@ class _AcademicYearsAdminState extends State<AcademicYearsAdmin> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(builder: (ctx, setD) => AlertDialog(
-        title: const Text('إضافة مجموعة دراسية'),
+        title: const Text('Add study group'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           DropdownButtonFormField<String>(
             value: code,
@@ -67,7 +67,7 @@ class _AcademicYearsAdminState extends State<AcademicYearsAdmin> {
           TextField(controller: name, decoration: const InputDecoration(labelText: 'Group name')),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           FilledButton(onPressed: () async {
             if (name.text.trim().isEmpty) return;
             try {
@@ -81,9 +81,9 @@ class _AcademicYearsAdminState extends State<AcademicYearsAdmin> {
               if (ctx.mounted) Navigator.pop(ctx);
               reload();
             } catch (e) {
-              if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text('تعذر إضافة المجموعة: ' + e.toString())));
+              if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text('تعذر Add group: ' + e.toString())));
             }
-          }, child: const Text('إضافة المجموعة')),
+          }, child: const Text('Add group')),
         ],
       )),
     );
@@ -107,7 +107,7 @@ class _AcademicYearsAdminState extends State<AcademicYearsAdmin> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(builder: (ctx, setD) => AlertDialog(
-        title: const Text('إضافة سكشن'),
+        title: const Text('Add section'),
         content: Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -118,7 +118,7 @@ class _AcademicYearsAdminState extends State<AcademicYearsAdmin> {
           )).toList(),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           FilledButton(onPressed: () async {
             try {
               await supabase.from('sections').insert({
@@ -132,9 +132,9 @@ class _AcademicYearsAdminState extends State<AcademicYearsAdmin> {
               if (ctx.mounted) Navigator.pop(ctx);
               reload();
             } catch (e) {
-              if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text('تعذر إضافة السكشن: ' + e.toString())));
+              if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text('تعذر Add section: ' + e.toString())));
             }
-          }, child: const Text('إضافة السكشن')),
+          }, child: const Text('Add section')),
         ],
       )),
     );
@@ -149,13 +149,13 @@ class _AcademicYearsAdminState extends State<AcademicYearsAdmin> {
     if (status == 'active') {
       final enabledGroups = yearGroups.where((g) => g['is_active'] == true).toList();
       if (enabledGroups.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('أضف وفعّل مجموعة واحدة على الأقل قبل فتح الفرقة.')));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('أضف وفعّل مجموعة واحدة على الأقل قبل Open Academic year.')));
         return;
       }
       final ids = enabledGroups.map((g) => g['id'].toString()).toSet();
       final hasSection = allSections.any((s) => ids.contains(s['group_id'].toString()) && s['is_active'] == true);
       if (!hasSection) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('فعّل سكشنًا واحدًا على الأقل قبل فتح الفرقة للطلاب.')));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('فعّل سكشنًا واحدًا على الأقل قبل Open Academic year للطلاب.')));
         return;
       }
     }
@@ -168,7 +168,7 @@ class _AcademicYearsAdminState extends State<AcademicYearsAdmin> {
       await supabase.from(table).update({field: value, 'updated_at': DateTime.now().toUtc().toIso8601String()}).eq('id', id);
       reload();
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر الحفظ: ' + e.toString())));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر الSave: ' + e.toString())));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -189,9 +189,9 @@ class _AcademicYearsAdminState extends State<AcademicYearsAdmin> {
       return RefreshIndicator(
         onRefresh: () async { reload(); },
         child: ListView(padding: const EdgeInsets.all(13), children: [
-          const Text('إدارة الفرق الدراسية', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+          const Text('Academic Structure', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
           const SizedBox(height: 5),
-          const Text('تحكم في إتاحة كل فرقة ومجموعة وسكشن، وشاهد الطلاب المهتمين بالفرق القادمة.',
+          const Text('Control year, group, and section availability, and view students interested in upcoming years.',
             style: TextStyle(color: Color(0xFF858AA0), fontSize: 11, height: 1.5)),
           const SizedBox(height: 12),
           ...years.map((year) {
@@ -208,16 +208,16 @@ class _AcademicYearsAdminState extends State<AcademicYearsAdmin> {
                   child: Icon(status == 'active' ? Icons.school : Icons.lock_clock,
                     color: status == 'active' ? const Color(0xFF5145D6) : Colors.grey)),
                 title: Text(year['name_en'].toString(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
-                subtitle: Text(year['code'].toString() + ' • ' + waiters.length.toString() + ' طلب اهتمام',
+                subtitle: Text(year['code'].toString() + ' • ' + waiters.length.toString() + ' Request interest',
                   style: const TextStyle(fontSize: 10)),
                 childrenPadding: const EdgeInsets.fromLTRB(13, 0, 13, 13),
                 children: [
                   DropdownButtonFormField<String>(
-                    value: status, decoration: const InputDecoration(labelText: 'حالة الفرقة'),
+                    value: status, decoration: const InputDecoration(labelText: 'Year status'),
                     items: const [
-                      DropdownMenuItem(value: 'active', child: Text('متاحة الآن')),
-                      DropdownMenuItem(value: 'coming_soon', child: Text('قريباً')),
-                      DropdownMenuItem(value: 'disabled', child: Text('مغلقة')),
+                      DropdownMenuItem(value: 'active', child: Text('Available now')),
+                      DropdownMenuItem(value: 'coming_soon', child: Text('Coming soon')),
+                      DropdownMenuItem(value: 'disabled', child: Text('Closed')),
                     ],
                     onChanged: busy ? null : (v) { if (v != null && v != status) changeYearStatus(year, v, yearGroups, sections); },
                   ),
@@ -225,9 +225,9 @@ class _AcademicYearsAdminState extends State<AcademicYearsAdmin> {
                   Align(alignment: Alignment.centerRight, child: OutlinedButton.icon(
                     onPressed: busy ? null : () => addGroup(year, yearGroups),
                     icon: const Icon(Icons.group_add_outlined, size: 17),
-                    label: const Text('إضافة مجموعة'),
+                    label: const Text('Add group'),
                   )),
-                  const Align(alignment: Alignment.centerRight, child: Text('المجموعات', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12))),
+                  const Align(alignment: Alignment.centerRight, child: Text('Groups', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12))),
                   ...yearGroups.map((g) {
                     final groupSections = sections.where((s) => s['group_id'].toString() == g['id'].toString()).toList();
                     return Container(
@@ -238,14 +238,14 @@ class _AcademicYearsAdminState extends State<AcademicYearsAdmin> {
                         SwitchListTile(
                           dense: true, value: g['is_active'] == true, onChanged: busy ? null : (v) => updateRow('groups', g['id'].toString(), 'is_active', v),
                           title: Text(g['code'].toString() + ' • ' + g['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
-                          subtitle: Text(groupSections.where((s) => s['is_active'] == true).length.toString() + ' سكاشن مفعلة', style: const TextStyle(fontSize: 10)),
+                          subtitle: Text(groupSections.where((s) => s['is_active'] == true).length.toString() + ' Active sections', style: const TextStyle(fontSize: 10)),
                         ),
                         Align(alignment: Alignment.centerRight, child: Padding(
                           padding: const EdgeInsetsDirectional.only(end: 10),
                           child: TextButton.icon(
                             onPressed: busy ? null : () => addSection(g, groupSections),
                             icon: const Icon(Icons.add, size: 15),
-                            label: const Text('إضافة سكشن', style: TextStyle(fontSize: 10)),
+                            label: const Text('Add section', style: TextStyle(fontSize: 10)),
                           ),
                         )),
                         if (groupSections.isNotEmpty) Padding(
@@ -265,15 +265,15 @@ class _AcademicYearsAdminState extends State<AcademicYearsAdmin> {
                   }),
                   if (yearGroups.isEmpty) const Padding(
                     padding: EdgeInsets.all(10),
-                    child: Text('لم تتم إضافة مجموعات لهذه الفرقة بعد.', style: TextStyle(fontSize: 11, color: Color(0xFF858AA0)))),
+                    child: Text('No groups have been added for this year yet.', style: TextStyle(fontSize: 11, color: Color(0xFF858AA0)))),
                   const Divider(height: 22),
                   Row(children: [
-                    const Expanded(child: Text('قائمة المهتمين بالفرقة', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12))),
-                    Text(waiters.length.toString() + ' طالب', style: const TextStyle(color: Color(0xFF5145D6), fontWeight: FontWeight.w900, fontSize: 11)),
+                    const Expanded(child: Text('Interested students', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12))),
+                    Text(waiters.length.toString() + ' student', style: const TextStyle(color: Color(0xFF5145D6), fontWeight: FontWeight.w900, fontSize: 11)),
                   ]),
                   if (waiters.isEmpty) const Padding(
                     padding: EdgeInsets.symmetric(vertical: 10),
-                    child: Text('لا توجد طلبات اهتمام حتى الآن.', style: TextStyle(fontSize: 11, color: Color(0xFF858AA0))))
+                    child: Text('No interest requests yet.', style: TextStyle(fontSize: 11, color: Color(0xFF858AA0))))
                   else ...waiters.map((item) {
                     final p = profiles[item['user_id'].toString()] as Map<String, dynamic>?;
                     final date = DateTime.tryParse(item['created_at'].toString())?.toLocal();
@@ -281,13 +281,13 @@ class _AcademicYearsAdminState extends State<AcademicYearsAdmin> {
                     return ListTile(
                       dense: true, contentPadding: EdgeInsets.zero,
                       leading: const CircleAvatar(radius: 16, child: Icon(Icons.person_outline, size: 17)),
-                      title: Text(p?['full_name']?.toString() ?? 'طالب AcadMind', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11)),
-                      subtitle: Text(p?['email']?.toString() ?? 'البريد غير متاح', style: const TextStyle(fontSize: 10)),
+                      title: Text(p?['full_name']?.toString() ?? 'student AcadMind', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11)),
+                      subtitle: Text(p?['email']?.toString() ?? 'Email unavailable', style: const TextStyle(fontSize: 10)),
                       trailing: Text(dateText, style: const TextStyle(color: Color(0xFF9296A8), fontSize: 9)),
                     );
                   }),
                   if (waiters.isNotEmpty) const Text(
-                    'هذه قائمة اهتمام داخل لوحة الإدارة. إرسال Push عند فتح الفرقة يحتاج إعداد خدمة إشعارات خارجية.',
+                    'هذه قائمة اهتمام داخل لوحة الإدارة. إرسال Push عند Open Academic year يحتاج إعداد خدمة إشعارات خارجية.',
                     style: TextStyle(color: Color(0xFF9296A8), fontSize: 9, height: 1.5)),
                 ],
               ),
