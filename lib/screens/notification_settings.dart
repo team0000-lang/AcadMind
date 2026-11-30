@@ -68,13 +68,13 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
       if (!mounted) return;
       setState(() => saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم حفظ الإعدادات وتحديث مواعيد التنبيهات')),
+        const SnackBar(content: Text('Settings saved and reminders updated')),
       );
     } catch (error) {
       if (!mounted) return;
       setState(() => saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تم حفظ الإعدادات، لكن تعذر تحديث التنبيهات: $error')),
+        SnackBar(content: Text('Settings saved, but reminders could not be updated: $error')),
       );
     }
   }
@@ -118,7 +118,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
             style: TextStyle(fontWeight: FontWeight.w900)),
         actions: [
           IconButton(
-            tooltip: 'حفظ',
+            tooltip: 'Save',
             onPressed: saving ? null : _save,
             icon: saving
                 ? const SizedBox(
@@ -130,8 +130,8 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 30),
         children: [
-          _section('Class Reminders', 'تحكم في تنبيهات المحاضرات والسكاشن'),
-          _toggle('Reminder before class', 'تنبيه قبل بداية الحصة', before,
+          _section('Class Reminders', 'Control lecture and section reminders'),
+          _toggle('Reminder before class', 'Reminder before class starts', before,
               (v) => setState(() => before = v), Icons.alarm_rounded),
           if (before)
             Card(
@@ -160,27 +160,27 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                 ),
               ),
             ),
-          _toggle('Class starts now', 'إشعار عند بداية Lecture / Section / Practical',
+          _toggle('Class starts now', 'Notify when a lecture, section, or practical starts',
               start, (v) => setState(() => start = v), Icons.play_arrow_rounded),
-          _section('Academic Events', 'الامتحانات والواجبات والاختبارات'),
-          _toggle('Academic reminders', 'تفعيل تذكيرات الأحداث الأكاديمية',
+          _section('Academic Events', 'Exams, assignments, and quizzes'),
+          _toggle('Academic reminders', 'Enable academic event reminders',
               academic, (v) => setState(() => academic = v), Icons.school_rounded),
-          _section('AcadMind Updates', 'التحديثات والمحتوى الجديد'),
-          _toggle('Announcements', 'إشعارات إعلانات الإدارة', announcements,
+          _section('AcadMind Updates', 'Updates and new content'),
+          _toggle('Announcements', 'Administration announcements', announcements,
               (v) => setState(() => announcements = v), Icons.campaign_rounded),
-          _toggle('New materials', 'إشعار عند إضافة مادة جديدة', materials,
+          _toggle('New materials', 'Notify when a new subject is added', materials,
               (v) => setState(() => materials = v), Icons.folder_open_rounded),
-          _toggle('New lectures', 'إشعار عند إضافة Lecture جديدة', lectures,
+          _toggle('New lectures', 'Notify when a new lecture is added', lectures,
               (v) => setState(() => lectures = v), Icons.menu_book_rounded),
-          _toggle('New YouTube explanations', 'إشعار عند إضافة شرح جديد',
+          _toggle('New YouTube explanations', 'Notify when a new explanation is added',
               videos, (v) => setState(() => videos = v), Icons.play_circle_rounded),
-          _toggle('App updates', 'إشعار عند توفر إصدار جديد', updates,
+          _toggle('App updates', 'Notify when a new release is available', updates,
               (v) => setState(() => updates = v), Icons.system_update_rounded),
           const SizedBox(height: 18),
           FilledButton.icon(
             onPressed: saving ? null : _save,
             icon: const Icon(Icons.save_rounded),
-            label: const Text('حفظ الإعدادات'),
+            label: const Text('Save settings'),
           ),
         ],
       ),
