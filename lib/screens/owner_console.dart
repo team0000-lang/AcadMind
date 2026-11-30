@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../backend.dart';
 import 'academic_year_admin.dart';
+import '../ui_config.dart';
 
 String? _normalizeYoutubeUrl(String raw) {
   final uri = Uri.tryParse(raw.trim());
@@ -50,7 +51,7 @@ class OwnerConsole extends StatefulWidget {
 
 class _OwnerConsoleState extends State<OwnerConsole>
     with SingleTickerProviderStateMixin {
-  late final TabController tabs = TabController(length: 8, vsync: this);
+  late final TabController tabs = TabController(length: 10, vsync: this);
   Future<void> refresh() async {
     if (mounted) setState(() {});
   }
@@ -67,20 +68,22 @@ class _OwnerConsoleState extends State<OwnerConsole>
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: Row(children: [
               const Expanded(
-                  child: Text('مركز إدارة AcadMind',
+                  child: Text('AcadMind Owner Center',
                       style: TextStyle(
                           fontSize: 22, fontWeight: FontWeight.w900))),
               IconButton(onPressed: refresh, icon: const Icon(Icons.refresh))
             ])),
         TabBar(controller: tabs, isScrollable: true, tabs: const [
-          Tab(icon: Icon(Icons.people_alt_outlined), text: 'الطلاب'),
-          Tab(icon: Icon(Icons.school_outlined), text: 'الفرق الدراسية'),
-          Tab(icon: Icon(Icons.menu_book_outlined), text: 'المواد'),
-          Tab(icon: Icon(Icons.calendar_month_outlined), text: 'الجدول'),
-          Tab(icon: Icon(Icons.upload_file_outlined), text: 'مكتبة AI'),
-          Tab(icon: Icon(Icons.campaign_outlined), text: 'الإعلانات'),
-          Tab(icon: Icon(Icons.system_update_alt), text: 'التحديثات'),
-          Tab(icon: Icon(Icons.feedback_outlined), text: 'الاقتراحات')
+          Tab(icon: Icon(Icons.people_alt_outlined), text: 'Students'),
+          Tab(icon: Icon(Icons.school_outlined), text: 'Academic Structure'),
+          Tab(icon: Icon(Icons.menu_book_outlined), text: 'Subjects'),
+          Tab(icon: Icon(Icons.calendar_month_outlined), text: 'Schedule'),
+          Tab(icon: Icon(Icons.upload_file_outlined), text: 'AI Library'),
+          Tab(icon: Icon(Icons.campaign_outlined), text: 'Announcements'),
+          Tab(icon: Icon(Icons.system_update_alt), text: 'Releases'),
+          Tab(icon: Icon(Icons.feedback_outlined), text: 'Feedback'),
+          Tab(icon: Icon(Icons.tune_rounded), text: 'UI Customization'),
+          Tab(icon: Icon(Icons.auto_awesome_rounded), text: 'AI Tools')
         ]),
         Expanded(
             child: TabBarView(controller: tabs, children: [
@@ -91,7 +94,9 @@ class _OwnerConsoleState extends State<OwnerConsole>
           KnowledgeAdmin(onChanged: refresh),
           AnnouncementsAdmin(onChanged: refresh),
           ReleaseAdmin(onChanged: refresh),
-          FeedbackAdmin(onChanged: refresh)
+          FeedbackAdmin(onChanged: refresh),
+          NavigationAdmin(onChanged: refresh),
+          AiToolsAdmin(onChanged: refresh)
         ])),
       ]);
 }
@@ -1159,7 +1164,7 @@ class _SchedulesAdminState extends State<SchedulesAdmin> {
       builder: (c, s) {
         if (!s.hasData)
           return s.hasError
-              ? Center(child: Text('تعذر تحميل الجدول: ${s.error}'))
+              ? Center(child: Text('تعذر تحميل Schedule: ${s.error}'))
               : const Center(child: CircularProgressIndicator());
         final rows = s.data!;
         return ListView(padding: const EdgeInsets.all(12), children: [
@@ -1712,7 +1717,7 @@ class _KnowledgeAdminState extends State<KnowledgeAdmin> {
               : const Center(child: CircularProgressIndicator());
         return ListView(padding: const EdgeInsets.all(12), children: [
           const Text(
-              'ارفع PDF أو Word أو TXT ليستخدمه المساعد في الإجابة من مراجع المواد.'),
+              'ارفع PDF أو Word أو TXT ليستخدمه المساعد في الإجابة من مراجع Subjects.'),
           const SizedBox(height: 10),
           FilledButton.icon(
               onPressed: busy ? null : upload,
@@ -1862,7 +1867,7 @@ class _AnnouncementsAdminState extends State<AnnouncementsAdmin> {
   @override
   Widget build(BuildContext c) =>
       ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('إعلان عام لكل الطلاب',
+        const Text('إعلان عام لكل Students',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         TextField(
             controller: title,
@@ -1877,7 +1882,7 @@ class _AnnouncementsAdminState extends State<AnnouncementsAdmin> {
         FilledButton(
             onPressed: busy ? null : add, child: const Text('نشر الإعلان')),
         const Divider(height: 30),
-        const Text('الإعلانات المنشورة',
+        const Text('Announcements المنشورة',
             style: TextStyle(fontWeight: FontWeight.bold)),
         FutureBuilder<List<Map<String, dynamic>>>(
             future: future,
@@ -2156,4 +2161,122 @@ class _FeedbackAdminState extends State<FeedbackAdmin> {
                   ))),
             ]));
       });
+}
+
+
+class NavigationAdmin extends StatefulWidget {
+  final VoidCallback onChanged;
+  const NavigationAdmin({super.key, required this.onChanged});
+  @override State<NavigationAdmin> createState() => _NavigationAdminState();
+}
+class _NavigationAdminState extends State<NavigationAdmin> {
+  Future<List<NavigationConfig>> _load() => UiConfigService.navigation();
+  @override Widget build(BuildContext context) => FutureBuilder<List<NavigationConfig>>(
+    future: _load(),
+    builder: (context, snap) {
+      if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+      final rows = [...snap.data!];
+      return ReorderableListView.builder(
+        padding: const EdgeInsets.all(16), itemCount: rows.length,
+        onReorder: (oldIndex, newIndex) async {
+          if (newIndex > oldIndex) newIndex--;
+          final item = rows.removeAt(oldIndex); rows.insert(newIndex, item);
+          for (var i = 0; i < rows.length; i++) await UiConfigService.updateNavigation(rows[i].id, order: i);
+          if (mounted) setState(() {}); widget.onChanged();
+        },
+        itemBuilder: (context, i) => Card(
+          key: ValueKey(rows[i].id),
+          child: ListTile(
+            leading: CircleAvatar(child: Icon(iconFromKey(rows[i].iconKey))),
+            title: Text(rows[i].title, style: const TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: Text(rows[i].routeKey),
+            trailing: Switch(
+              value: rows[i].enabled,
+              onChanged: (v) async {
+                await UiConfigService.updateNavigation(rows[i].id, enabled: v);
+                if (mounted) setState(() {});
+                widget.onChanged();
+              },
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class AiToolsAdmin extends StatefulWidget {
+  final VoidCallback onChanged;
+  const AiToolsAdmin({super.key, required this.onChanged});
+  @override State<AiToolsAdmin> createState() => _AiToolsAdminState();
+}
+class _AiToolsAdminState extends State<AiToolsAdmin> {
+  Future<List<AiToolConfig>> _load() => UiConfigService.aiTools();
+  Future<void> _add() async {
+    final id = TextEditingController(), name = TextEditingController();
+    final description = TextEditingController(), route = TextEditingController();
+    await showDialog(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Add AI Tool'),
+      content: SizedBox(width: 460, child: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextField(controller: id, decoration: const InputDecoration(labelText: 'ID')),
+        TextField(controller: name, decoration: const InputDecoration(labelText: 'Name')),
+        TextField(controller: description, decoration: const InputDecoration(labelText: 'Description')),
+        TextField(controller: route, decoration: const InputDecoration(labelText: 'Route key')),
+      ])),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        FilledButton(onPressed: () async {
+          if (id.text.trim().isEmpty || name.text.trim().isEmpty || route.text.trim().isEmpty) return;
+          await UiConfigService.addAiTool(
+            id: id.text.trim(), name: name.text.trim(), description: description.text.trim(),
+            iconKey: 'auto_awesome', routeKey: route.text.trim(), category: 'Study', order: 99,
+          );
+          if (ctx.mounted) Navigator.pop(ctx);
+          if (mounted) setState(() {});
+          widget.onChanged();
+        }, child: const Text('Add')),
+      ],
+    ));
+  }
+  @override Widget build(BuildContext context) => FutureBuilder<List<AiToolConfig>>(
+    future: _load(),
+    builder: (context, snap) {
+      if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+      final rows = snap.data!;
+      return Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+          child: Row(children: [
+            const Expanded(child: Text('AI Tools Management', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900))),
+            FilledButton.icon(onPressed: _add, icon: const Icon(Icons.add), label: const Text('Add AI Tool')),
+          ]),
+        ),
+        Expanded(child: ReorderableListView.builder(
+          padding: const EdgeInsets.all(16), itemCount: rows.length,
+          onReorder: (oldIndex, newIndex) async {
+            if (newIndex > oldIndex) newIndex--;
+            final copy = [...rows]; final item = copy.removeAt(oldIndex); copy.insert(newIndex, item);
+            for (var i = 0; i < copy.length; i++) await UiConfigService.updateAiTool(copy[i].id, order: i);
+            if (mounted) setState(() {}); widget.onChanged();
+          },
+          itemBuilder: (context, i) => Card(
+            key: ValueKey(rows[i].id),
+            child: ListTile(
+              leading: CircleAvatar(child: Icon(iconFromKey(rows[i].iconKey))),
+              title: Text(rows[i].name, style: const TextStyle(fontWeight: FontWeight.w800)),
+              subtitle: Text(rows[i].description),
+              trailing: Switch(
+                value: rows[i].enabled,
+                onChanged: (v) async {
+                  await UiConfigService.updateAiTool(rows[i].id, enabled: v);
+                  if (mounted) setState(() {});
+                  widget.onChanged();
+                },
+              ),
+            ),
+          ),
+        )),
+      ]);
+    },
+  );
 }
