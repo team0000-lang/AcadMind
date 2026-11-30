@@ -8,13 +8,13 @@ class NavigationConfig {
   const NavigationConfig({required this.id,required this.title,required this.iconKey,required this.routeKey,required this.order,required this.enabled});
   factory NavigationConfig.fromMap(Map<String,dynamic> m)=>NavigationConfig(
     id:'${m['id']}',title:'${m['title']}',iconKey:'${m['icon_key']??'home'}',routeKey:'${m['route_key']??'home'}',
-    order:int.tryParse('${m['sort_order']??0}')??0,enabled:m['enabled']==true);
+    order:int.tryParse('${m['sort_order']??0}')??0,enabled:m['enabled']==true,homeOrder:int.tryParse('${m['home_sort_order']??0}')??0,showOnHome:m['show_on_home']==true);
 }
 class AiToolConfig {
   final String id,name,description,iconKey,routeKey,category;
   final int order;
   final bool enabled;
-  const AiToolConfig({required this.id,required this.name,required this.description,required this.iconKey,required this.routeKey,required this.category,required this.order,required this.enabled});
+  const AiToolConfig({required this.id,required this.name,required this.description,required this.iconKey,required this.routeKey,required this.category,required this.order,required this.enabled,required this.homeOrder,required this.showOnHome});
   factory AiToolConfig.fromMap(Map<String,dynamic> m)=>AiToolConfig(
     id:'${m['id']}',name:'${m['name']}',description:'${m['description']??''}',iconKey:'${m['icon_key']??'auto_awesome'}',
     routeKey:'${m['route_key']??''}',category:'${m['category']??'Study'}',order:int.tryParse('${m['sort_order']??0}')??0,enabled:m['enabled']==true);
@@ -44,7 +44,7 @@ class UiConfigService{
     if(enabled!=null)p['enabled']=enabled;
     await supabase.from('app_navigation_items').update(p).eq('id',id);
   }
-  static Future<void> updateAiTool(String id,{String? name,String? description,String? iconKey,int? order,bool? enabled})async{
+  static Future<void> updateAiTool(String id,{String? name,String? description,String? iconKey,int? order,bool? enabled,bool? showOnHome,int? homeOrder})async{
     final p=<String,dynamic>{'updated_at':DateTime.now().toIso8601String()};
     if(name!=null)p['name']=name;
     if(description!=null)p['description']=description;
