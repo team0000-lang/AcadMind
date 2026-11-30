@@ -89,7 +89,7 @@ class _StudentSetupScreenState extends State<StudentSetupScreen> {
       setState(() { groups = gs; subjects = ss; groupId = selected; loadingGroups = false; });
       if (selected != null) await loadSections(selected, preserve: true);
     } catch (e) {
-      if (mounted) setState(() { error = 'تعذر تحميل بيانات الفرقة: ' + e.toString(); loadingGroups = false; });
+      if (mounted) setState(() { error = 'Unable to load academic year data: ' + e.toString(); loadingGroups = false; });
     }
   }
 
@@ -115,7 +115,7 @@ class _StudentSetupScreenState extends State<StudentSetupScreen> {
       if (!mounted) return;
       setState(() { sections = filtered; sectionId = selected; loadingSections = false; });
     } catch (e) {
-      if (mounted) setState(() { error = 'تعذر تحميل السكاشن: ' + e.toString(); loadingSections = false; });
+      if (mounted) setState(() { error = 'Unable to load sections: ' + e.toString(); loadingSections = false; });
     }
   }
 
@@ -129,16 +129,16 @@ class _StudentSetupScreenState extends State<StudentSetupScreen> {
       });
       if (!mounted) return;
       setState(() => interestedYears.add(id));
-      message('تم تسجيل اهتمامك، وسيظهر طلبك للإدارة.');
+      message('تم Log اهتمامك، وسيظهر طلبك للإدارة.');
     } on PostgrestException catch (e) {
       if (e.code == '23505') {
         setState(() => interestedYears.add(id));
-        message('أنت مسجل بالفعل ضمن المهتمين بهذه الفرقة.');
+        message('You are already registered as interested in this year.');
       } else {
-        message('تعذر التسجيل: ' + e.message);
+        message('تعذر الLog: ' + e.message);
       }
     } catch (e) {
-      message('تعذر التسجيل: ' + e.toString());
+      message('تعذر الLog: ' + e.toString());
     } finally {
       if (mounted) setState(() => interestBusy = false);
     }
@@ -147,21 +147,21 @@ class _StudentSetupScreenState extends State<StudentSetupScreen> {
   Future<void> save() async {
     if (yearId == null || groupId == null || sectionId == null || saving) return;
     final uid = supabase.auth.currentUser?.id;
-    if (uid == null) { message('انتهت جلسة الدخول. سجّل الدخول مرة أخرى.'); return; }
+    if (uid == null) { message('انتهت جلسة الدخول. سجّل الدخول مرة Other.'); return; }
     setState(() => saving = true);
     try {
       final row = await supabase.from('profiles').update({
         'academic_year_id': yearId, 'group_id': groupId, 'section_id': sectionId,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       }).eq('id', uid).select('id').maybeSingle();
-      if (row == null) throw Exception('لم يتم العثور على ملف الطالب. تواصل مع الإدارة.');
+      if (row == null) throw Exception('لم يتم العثور على ملف الstudent. تواصل مع الإدارة.');
       profileScopeRevision.value++;
       if (!mounted) return;
       if (widget.forceEdit) { Navigator.pop(context, true); } else { widget.onFinished?.call(); }
     } on PostgrestException catch (e) {
-      message('تعذر حفظ الاختيار: ' + e.message);
+      message('تعذر Save الSelect: ' + e.message);
     } catch (e) {
-      message('تعذر حفظ الاختيار: ' + e.toString());
+      message('تعذر Save الSelect: ' + e.toString());
     } finally {
       if (mounted) setState(() => saving = false);
     }
@@ -179,7 +179,7 @@ class _StudentSetupScreenState extends State<StudentSetupScreen> {
       return Scaffold(body: Center(child: Padding(
         padding: const EdgeInsets.all(26), child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.cloud_off_rounded, size: 42),
-          const SizedBox(height: 12), const Text('تعذر تحميل بيانات الدراسة'),
+          const SizedBox(height: 12), const Text('Unable to load academic data'),
           const SizedBox(height: 8), Text(error!, textAlign: TextAlign.center),
           const SizedBox(height: 14), FilledButton.icon(onPressed: load, icon: const Icon(Icons.refresh), label: const Text('إعادة المحاولة')),
         ]),
@@ -211,9 +211,9 @@ class _StudentSetupScreenState extends State<StudentSetupScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('PERSONALIZE YOUR LEARNING', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 13),
-                const Text('خلّينا نجهّز مساحتك الدراسية', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
+                const Text('Let’s set up your study space', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 7),
-                Text('اختار فرقتك ومجموعتك والسكشن عشان يظهر لك جدولك وموادك الصحيحة.',
+                Text('Choose your academic year, group, and section to see the correct schedule and subjects.',
                   style: TextStyle(color: Colors.white.withValues(alpha: .78), fontSize: 12, height: 1.7)),
                 if (selectedYear != null) ...[
                   const SizedBox(height: 12),
@@ -229,7 +229,7 @@ class _StudentSetupScreenState extends State<StudentSetupScreen> {
                 AnimatedContainer(duration: const Duration(milliseconds: 200), height: 5,
                   decoration: BoxDecoration(color: step >= i ? brand : const Color(0xFFE2E4EF), borderRadius: BorderRadius.circular(8))),
                 const SizedBox(height: 6),
-                Text(['الفرقة', 'المجموعة', 'السكشن'][i], style: TextStyle(
+                Text(['Academic year', 'Group', 'Section'][i], style: TextStyle(
                   fontSize: 10, color: step == i ? brand : const Color(0xFF858AA0),
                   fontWeight: step == i ? FontWeight.w900 : FontWeight.w600)),
               ]),
@@ -255,7 +255,7 @@ class _StudentSetupScreenState extends State<StudentSetupScreen> {
   ]);
 
   Widget _yearStep() => Column(key: const ValueKey('year'), crossAxisAlignment: CrossAxisAlignment.start, children: [
-    _title('01', 'اختار الفرقة الدراسية', 'الفرقة الأولى متاحة، وباقي الفرق قيد التجهيز.'),
+    _title('01', 'اختار Academic year الدراسية', 'Academic year الORلى متاحة، وباقي الفرق قيد التجهيز.'),
     const SizedBox(height: 14),
     ...years.map((y) {
       final active = y['status'] == 'active';
@@ -271,16 +271,16 @@ class _StudentSetupScreenState extends State<StudentSetupScreen> {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(y['name_en'].toString(), textDirection: TextDirection.ltr,
               style: const TextStyle(fontWeight: FontWeight.w900, color: ink, fontSize: 13)),
-            Text(active ? 'المحتوى الدراسي متاح الآن' : 'سيتم إتاحة المحتوى لاحقاً',
+            Text(active ? 'الContent الدراسي متاح الآن' : 'سيتم إتاحة الContent Later',
               style: const TextStyle(color: Color(0xFF858AA0), fontSize: 10)),
           ])),
           if (active)
             selected ? const Icon(Icons.check_circle_rounded, color: brand, size: 24)
-              : OutlinedButton(onPressed: loadingGroups ? null : () => chooseYear(y), child: const Text('اختيار'))
+              : OutlinedButton(onPressed: loadingGroups ? null : () => chooseYear(y), child: const Text('Select'))
           else if (y['status'] == 'coming_soon')
-            waiting ? const _Status(label: 'تم التسجيل', color: Color(0xFF22876A))
-              : TextButton(onPressed: interestBusy ? null : () => notifyMe(y), child: const Text('نبّهني', style: TextStyle(color: brand)))
-          else const _Status(label: 'مغلقة', color: Colors.grey),
+            waiting ? const _Status(label: 'تم الLog', color: Color(0xFF22876A))
+              : TextButton(onPressed: interestBusy ? null : () => notifyMe(y), child: const Text('Notify me', style: TextStyle(color: brand)))
+          else const _Status(label: 'Closed', color: Colors.grey),
         ]),
       );
     }),
@@ -311,10 +311,10 @@ class _StudentSetupScreenState extends State<StudentSetupScreen> {
   ]);
 
   Widget _groupStep() => Column(key: const ValueKey('group'), crossAxisAlignment: CrossAxisAlignment.start, children: [
-    _title('02', 'اختار مجموعتك', 'حدد المجموعة المسجل فيها بالكلية.'),
+    _title('02', 'Choose your group', 'حدد Group المسجل فيها بAllية.'),
     const SizedBox(height: 15),
     if (loadingGroups) const Center(child: CircularProgressIndicator())
-    else if (groups.isEmpty) const _Hint('لا توجد مجموعات مفتوحة لهذه الفرقة حالياً.', Icons.info_outline)
+    else if (groups.isEmpty) const _Hint('لا توجد مجموعات مفتوحة لهذه Academic year حالياً.', Icons.info_outline)
     else Row(children: groups.map((g) {
       final selected = g['id'].toString() == groupId;
       final code = g['code'].toString();
@@ -330,13 +330,13 @@ class _StudentSetupScreenState extends State<StudentSetupScreen> {
   ]);
 
   Widget _sectionStep() => Column(key: const ValueKey('section'), crossAxisAlignment: CrossAxisAlignment.start, children: [
-    _title('03', 'اختار السكشن', 'السكاشن المتاحة حسب المجموعة المختارة.'),
+    _title('03', 'اختار Section', 'السكاشن المتاحة حسب Group المختارة.'),
     const SizedBox(height: 15),
     if (selectedGroup != null) Padding(padding: const EdgeInsets.only(bottom: 13), child: Text(
       selectedGroup!['code'].toString() + ' • ' + sections.length.toString() + ' Sections',
       textDirection: TextDirection.ltr, style: const TextStyle(color: brand, fontWeight: FontWeight.w900, fontSize: 11))),
     if (loadingSections) const Center(child: CircularProgressIndicator())
-    else if (sections.isEmpty) const _Hint('لا توجد سكاشن متاحة للمجموعة الحالية.', Icons.info_outline)
+    else if (sections.isEmpty) const _Hint('No sections are available for the selected group.', Icons.info_outline)
     else Wrap(spacing: 10, runSpacing: 10, children: sections.map((s) {
       final selected = s['id'].toString() == sectionId;
       return InkWell(onTap: () => setState(() => sectionId = s['id'].toString()), borderRadius: BorderRadius.circular(15),
@@ -377,7 +377,7 @@ class _StudentSetupScreenState extends State<StudentSetupScreen> {
         style: FilledButton.styleFrom(backgroundColor: brand, foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
         child: saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-          : Text(step == 2 ? 'حفظ وإكمال' : 'متابعة', style: const TextStyle(fontWeight: FontWeight.w900)),
+          : Text(step == 2 ? 'Save وإكمال' : 'Continue', style: const TextStyle(fontWeight: FontWeight.w900)),
       ))),
     ])),
   );
