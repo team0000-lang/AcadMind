@@ -245,7 +245,7 @@ class DashboardPage extends StatelessWidget {
       builder: (context, snapshot) {
         final profile = snapshot.data ?? <String, dynamic>{};
         final rawName = (profile['full_name'] ?? '').toString().trim();
-        final name = rawName.isEmpty ? 'يا بطل' : rawName.split(' ').first;
+        final name = rawName.isEmpty ? 'Student' : rawName.split(' ').first;
         final yearData = profile['academic_years'];
         final groupData = profile['groups'];
         final sectionData = profile['sections'];
@@ -317,7 +317,7 @@ class DashboardPage extends StatelessWidget {
             ),
             const SizedBox(height: 27),
             Text(
-              'أهلاً، ' + name + ' 👋',
+              'Welcome, ' + name + ' 👋',
               style: const TextStyle(
                 fontSize: 25,
                 fontWeight: FontWeight.w900,
@@ -326,7 +326,7 @@ class DashboardPage extends StatelessWidget {
             ),
             const SizedBox(height: 5),
             Text(
-              year.isEmpty ? 'جاهز تكمل رحلتك الدراسية؟' : year,
+              year.isEmpty ? 'Ready to continue your academic journey?' : year,
               style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
             ),
             const SizedBox(height: 18),
@@ -420,7 +420,7 @@ class DashboardPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 20),
                       const Text(
-                        'ذاكر بذكاء،\nوخلّي وقتك ليك.',
+                        'Study smarter,\nmake time work for you.',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 25,
@@ -430,7 +430,7 @@ class DashboardPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'مساعدك الدراسي، جدولك، وموادك في مساحة واحدة.',
+                        'Your study assistant, schedule, and resources in one place.',
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: .72),
                           fontSize: 12,
@@ -443,7 +443,7 @@ class DashboardPage extends StatelessWidget {
                         child: FilledButton.tonalIcon(
                           onPressed: () => onNavigate(4),
                           icon: const Icon(Icons.arrow_back_rounded, size: 17),
-                          label: const Text('ابدأ مع المساعد الذكي'),
+                          label: const Text('Start with AI Assistant'),
                           style: FilledButton.styleFrom(
                             backgroundColor: Colors.white,
                             foregroundColor: const Color(0xFF40379E),
@@ -469,12 +469,12 @@ class DashboardPage extends StatelessWidget {
               children: [
                 const Expanded(
                   child: Text(
-                    'وصول سريع',
+                    'Quick Access',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
                   ),
                 ),
                 Text(
-                  'اختار وابدأ',
+                  'Choose and start',
                   style: TextStyle(
                     color: colors.onSurfaceVariant,
                     fontSize: 10,
@@ -493,40 +493,72 @@ class DashboardPage extends StatelessWidget {
               children: [
                 _QuickTile(
                   icon: Icons.auto_stories_rounded,
-                  title: 'المواد الدراسية',
-                  subtitle: 'محاضرات ومصادر',
+                  title: 'Subjects',
+                  subtitle: 'Lectures and resources',
                   tint: const Color(0xFF5964D8),
                   onTap: () => onNavigate(1),
                 ),
                 _QuickTile(
                   icon: Icons.calendar_month_rounded,
-                  title: 'جدول المحاضرات',
-                  subtitle: 'مواعيد مجموعتك',
+                  title: 'Class Schedule',
+                  subtitle: 'Your group schedule',
                   tint: const Color(0xFF209B8F),
                   onTap: () => onNavigate(2),
                 ),
                 _QuickTile(
                   icon: Icons.campaign_rounded,
-                  title: 'الإعلانات',
-                  subtitle: 'آخر أخبار الكلية',
+                  title: 'Announcements',
+                  subtitle: 'Latest updates',
                   tint: const Color(0xFFE0954C),
                   onTap: () => onNavigate(3),
                 ),
                 _QuickTile(
                   icon: Icons.psychology_alt_rounded,
-                  title: 'المساعد الذكي',
-                  subtitle: 'اسأل وافهم أسرع',
+                  title: 'AI Assistant',
+                  subtitle: 'Ask and understand faster',
                   tint: const Color(0xFF8A63D6),
                   onTap: () => onNavigate(4),
                 ),
                 _QuickTile(
                   icon: Icons.event_note_rounded,
-                  title: 'التقويم والتقدم',
-                  subtitle: 'امتحانات وواجبات',
+                  title: 'Academic Hub',
+                  subtitle: 'Exams and assignments',
                   tint: const Color(0xFF3F9D8A),
                   onTap: () => onNavigate(8),
                 ),
               ],
+            ),
+            const SizedBox(height: 18),
+            FutureBuilder<List<AiToolConfig>>(
+              future: UiConfigService.aiTools(homeOnly: true),
+              builder: (context, aiSnapshot) {
+                final tools = aiSnapshot.data ?? <AiToolConfig>[];
+                if (tools.isEmpty) return const SizedBox.shrink();
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('AI Quick Access', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 4),
+                    Text('Tools selected by the owner', style: TextStyle(fontSize: 10, color: colors.onSurfaceVariant)),
+                    const SizedBox(height: 11),
+                    GridView.count(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 10,
+                      childAspectRatio: 1.72,
+                      children: tools.map((tool) => _QuickTile(
+                        icon: iconFromKey(tool.iconKey),
+                        title: tool.name,
+                        subtitle: tool.category,
+                        tint: colors.primary,
+                        onTap: () => onNavigate(6),
+                      )).toList(),
+                    ),
+                  ],
+                );
+              },
             ),
             const SizedBox(height: 11),
             Material(
@@ -567,7 +599,7 @@ class DashboardPage extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'أدوات الدراسة الذكية',
+                              'Smart Study Tools',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w900,
@@ -575,7 +607,7 @@ class DashboardPage extends StatelessWidget {
                             ),
                             SizedBox(height: 3),
                             Text(
-                              'تلخيص • كويز • فلاش كارد • تخطيط',
+                              'Summaries • Quizzes • Flashcards • Planning',
                               style: TextStyle(
                                 fontSize: 10,
                                 color: Color(0xFF85899E),
@@ -599,7 +631,7 @@ class DashboardPage extends StatelessWidget {
               children: [
                 const Expanded(
                   child: Text(
-                    'آخر الإعلانات',
+                    'Latest Announcements',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
                   ),
                 ),
@@ -627,7 +659,7 @@ class DashboardPage extends StatelessWidget {
                 }
                 final items = announcementSnapshot.data ?? [];
                 if (items.isEmpty)
-                  return const _EmptyBox(text: 'لا توجد إعلانات حالياً');
+                  return const _EmptyBox(text: 'No announcements yet');
                 return Column(
                   children: items
                       .take(3)
@@ -660,13 +692,13 @@ class _TodayScheduleSectionState extends State<_TodayScheduleSection> {
   late Future<List<Map<String, dynamic>>> future;
 
   static const _days = [
-    'الأحد',
-    'الإثنين',
-    'الثلاثاء',
-    'الأربعاء',
-    'الخميس',
-    'الجمعة',
-    'السبت',
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
   ];
 
   @override
@@ -694,14 +726,14 @@ class _TodayScheduleSectionState extends State<_TodayScheduleSection> {
   String _lessonState(Map<String, dynamic> row, int currentMinutes) {
     final start = _clock(row['starts_at']).split(':');
     final end = _clock(row['ends_at']).split(':');
-    if (start.length < 2 || end.length < 2) return 'حسب الموعد';
+    if (start.length < 2 || end.length < 2) return 'Scheduled';
     final startMinutes =
         (int.tryParse(start[0]) ?? 0) * 60 + (int.tryParse(start[1]) ?? 0);
     final endMinutes =
         (int.tryParse(end[0]) ?? 0) * 60 + (int.tryParse(end[1]) ?? 0);
-    if (currentMinutes < startMinutes) return 'قادمة';
-    if (currentMinutes < endMinutes) return 'بدأت الآن';
-    return 'انتهت';
+    if (currentMinutes < startMinutes) return 'Upcoming';
+    if (currentMinutes < endMinutes) return 'In progress';
+    return 'Ended';
   }
 
   @override
@@ -732,7 +764,7 @@ class _TodayScheduleSectionState extends State<_TodayScheduleSection> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'جدول محاضرات النهارده',
+                        'Today’s Schedule',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w900,
@@ -752,7 +784,7 @@ class _TodayScheduleSectionState extends State<_TodayScheduleSection> {
                 TextButton.icon(
                   onPressed: widget.onOpenSchedule,
                   icon: const Icon(Icons.arrow_back_rounded, size: 15),
-                  label: const Text('الجدول الكامل'),
+                  label: const Text('Full Schedule'),
                 ),
               ],
             ),
@@ -777,7 +809,7 @@ class _TodayScheduleSectionState extends State<_TodayScheduleSection> {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'المواعيد الحالية تقريبية وتحتاج تأكيد الإدارة.',
+                      'Current times are provisional and should be confirmed by the administration.',
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
@@ -818,7 +850,7 @@ class _TodayScheduleSectionState extends State<_TodayScheduleSection> {
                     const SizedBox(width: 10),
                     const Expanded(
                       child: Text(
-                        'مفيش محاضرات أو سكاشن مسجلة ليك النهارده.',
+                        'No lectures or sections are scheduled for you today.',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -833,7 +865,7 @@ class _TodayScheduleSectionState extends State<_TodayScheduleSection> {
                 final subjectData = lesson['subjects'];
                 final subjectName = subjectData is Map
                     ? (subjectData['name_en'] ?? 'Lecture').toString()
-                    : 'محاضرة';
+                    : 'Lecture';
                 final groupData = lesson['groups'];
                 final sectionData = lesson['sections'];
                 final group = groupData is Map
@@ -847,13 +879,13 @@ class _TodayScheduleSectionState extends State<_TodayScheduleSection> {
                   section,
                 ].where((v) => v.isNotEmpty).join(' • ');
                 final location =
-                    (lesson['location'] ?? 'المكان غير محدد').toString();
+                    (lesson['location'] ?? 'Location not specified').toString();
                 final instructor =
-                    (lesson['instructor'] ?? 'المحاضر غير محدد').toString();
+                    (lesson['instructor'] ?? 'Instructor not specified').toString();
                 final state = _lessonState(lesson, currentMinutes);
-                final active = state == 'بدأت الآن';
+                final active = state == 'In progress';
                 final typeLabel =
-                    lesson['class_type'] == 'lecture' ? 'محاضرة' : 'سكشن';
+                    lesson['class_type'] == 'lecture' ? 'Lecture' : 'Section';
                 return Container(
                   margin: const EdgeInsets.only(bottom: 9),
                   padding: const EdgeInsets.all(13),
@@ -1090,7 +1122,7 @@ class SubjectsPage extends StatelessWidget {
   @override
   Widget build(BuildContext c) => _AsyncList<Map<String, dynamic>>(
         future: AcadMindData.subjects(),
-        empty: 'لا توجد مواد مضافة لحسابك بعد',
+        empty: 'No subjects have been added to your account yet',
         builder: (item) {
           final tint = subjectColor(item['icon_path']?.toString());
           return ListTile(
@@ -1144,13 +1176,13 @@ class SchedulePage extends StatefulWidget {
 
 class _SchedulePageState extends State<SchedulePage> {
   static const days = [
-    'الأحد',
-    'الإثنين',
-    'الثلاثاء',
-    'الأربعاء',
-    'الخميس',
-    'الجمعة',
-    'السبت',
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
   ];
   late Future<List<Map<String, dynamic>>> future;
   int selectedDay = -1;
@@ -1208,7 +1240,7 @@ class _SchedulePageState extends State<SchedulePage> {
                 children: [
                   const Icon(Icons.cloud_off_rounded, size: 42),
                   const SizedBox(height: 12),
-                  const Text('تعذر تحميل الجدول'),
+                  const Text('Unable to load schedule'),
                   const SizedBox(height: 6),
                   Text(
                     snapshot.error.toString(),
@@ -1224,7 +1256,7 @@ class _SchedulePageState extends State<SchedulePage> {
                   FilledButton.icon(
                     onPressed: reload,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('إعادة المحاولة'),
+                    label: const Text('Retry'),
                   ),
                 ],
               ),
@@ -1257,7 +1289,7 @@ class _SchedulePageState extends State<SchedulePage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'جدولي الدراسي',
+                          'My Schedule',
                           style: TextStyle(
                             fontSize: 23,
                             fontWeight: FontWeight.w900,
@@ -1265,7 +1297,7 @@ class _SchedulePageState extends State<SchedulePage> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'تابع محاضراتك وسكاشنك خلال الأسبوع',
+                          'Track your lectures and sections throughout the week',
                           style: TextStyle(
                             color: colors.onSurfaceVariant,
                             fontSize: 11,
@@ -1276,7 +1308,7 @@ class _SchedulePageState extends State<SchedulePage> {
                   ),
                   IconButton.filledTonal(
                     onPressed: reload,
-                    tooltip: 'تحديث الجدول',
+                    tooltip: 'Refresh Schedule',
                     icon: const Icon(Icons.refresh_rounded),
                   ),
                 ],
@@ -1291,7 +1323,7 @@ class _SchedulePageState extends State<SchedulePage> {
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: 7),
                     child: ChoiceChip(
-                      label: const Text('الأسبوع'),
+                      label: const Text('Week'),
                       selected: selectedDay == -1,
                       onSelected: (_) => setState(() => selectedDay = -1),
                       selectedColor: colors.primaryContainer,
@@ -1398,7 +1430,7 @@ class _SchedulePageState extends State<SchedulePage> {
                               ),
                               const SizedBox(height: 16),
                               const Text(
-                                'جدولك لسه ما اتضافش',
+                                'Your schedule has not been added yet',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w900,
                                   fontSize: 17,
@@ -1406,7 +1438,7 @@ class _SchedulePageState extends State<SchedulePage> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                'اختيارك للمجموعة والسكشن اتحفظ. أول ما الإدارة تضيف المواعيد هتظهر هنا تلقائيًا.',
+                                'Your group and section selection is saved. Schedule times will appear automatically when the administration adds them.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: colors.onSurfaceVariant,
@@ -1418,7 +1450,7 @@ class _SchedulePageState extends State<SchedulePage> {
                               OutlinedButton.icon(
                                 onPressed: reload,
                                 icon: const Icon(Icons.refresh_rounded),
-                                label: const Text('تحديث الجدول'),
+                                label: const Text('Refresh Schedule'),
                               ),
                             ],
                           ),
@@ -1638,9 +1670,9 @@ class _ScheduleLessonCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final subject = item['subjects'] is Map
         ? (item['subjects']['name_en'] ?? 'Lecture').toString()
-        : 'محاضرة';
-    final location = (item['location'] ?? 'المكان غير محدد').toString();
-    final instructor = (item['instructor'] ?? 'المحاضر غير محدد').toString();
+        : 'Lecture';
+    final location = (item['location'] ?? 'Location not specified').toString();
+    final instructor = (item['instructor'] ?? 'Instructor not specified').toString();
     final isLecture = item['class_type'] == 'lecture';
     final tint = isLecture ? const Color(0xFF5964D8) : const Color(0xFF21978D);
     final group = item['groups'] is Map
@@ -1781,7 +1813,7 @@ class AnnouncementsPage extends StatelessWidget {
   @override
   Widget build(BuildContext c) => _AsyncList<Map<String, dynamic>>(
         future: AcadMindData.announcements(),
-        empty: 'لا توجد إعلانات حالياً',
+        empty: 'No announcements yet',
         builder: (e) => _AnnouncementCard(item: e),
       );
 }
@@ -1802,7 +1834,7 @@ class _AnnouncementCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      (item['title'] ?? 'إعلان') as String,
+                      (item['title'] ?? 'Announcement') as String,
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -1905,14 +1937,14 @@ class _AiPageState extends State<AiPage> {
           child: SizedBox(
             height: MediaQuery.sizeOf(sheetContext).height * .72,
             child: rows.isEmpty
-                ? const Center(child: Text('لا توجد محادثات محفوظة بعد'))
+                ? const Center(child: Text('No saved conversations yet'))
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     children: [
                       const Padding(
                         padding: EdgeInsets.only(bottom: 12),
                         child: Text(
-                          'سجل المحادثات',
+                          'Conversation History',
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w900,
@@ -1923,7 +1955,7 @@ class _AiPageState extends State<AiPage> {
                         final row = Map<String, dynamic>.from(raw);
                         final id = row['id'].toString();
                         final title =
-                            (row['title'] ?? 'محادثة جديدة').toString();
+                            (row['title'] ?? 'New Conversation').toString();
                         return Card(
                           child: ListTile(
                             leading: const CircleAvatar(
@@ -1951,11 +1983,11 @@ class _AiPageState extends State<AiPage> {
                               itemBuilder: (_) => const [
                                 PopupMenuItem(
                                   value: 'rename',
-                                  child: Text('إعادة تسمية'),
+                                  child: Text('Rename'),
                                 ),
                                 PopupMenuItem(
                                   value: 'delete',
-                                  child: Text('حذف'),
+                                  child: Text('Delete'),
                                 ),
                               ],
                             ),
@@ -2032,12 +2064,12 @@ class _AiPageState extends State<AiPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () =>
                 Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text('حفظ'),
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -2051,7 +2083,7 @@ class _AiPageState extends State<AiPage> {
       if (mounted)
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('تم تحديث اسم المحادثة')));
+        ).showSnackBar(const SnackBar(content: Text('Conversation renamed')));
     } catch (_) {
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
@@ -2069,7 +2101,7 @@ class _AiPageState extends State<AiPage> {
       if (conversationId == id && mounted) _newChat();
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تم حذف المحادثة من السجل')),
+          const SnackBar(content: Text('Conversation deleted')),
         );
     } catch (_) {
       if (mounted)
@@ -2298,12 +2330,12 @@ class _AiPageState extends State<AiPage> {
                 ),
                 IconButton(
                   onPressed: _openHistory,
-                  tooltip: 'سجل المحادثات',
+                  tooltip: 'Conversation History',
                   icon: const Icon(Icons.history_rounded, color: Colors.white),
                 ),
                 IconButton(
                   onPressed: _newChat,
-                  tooltip: 'محادثة جديدة',
+                  tooltip: 'New Conversation',
                   icon: const Icon(
                     Icons.add_comment_outlined,
                     color: Colors.white,
@@ -2872,7 +2904,7 @@ class _ProfilePageState extends State<ProfilePage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () async {
@@ -3022,7 +3054,7 @@ class _ProfilePageState extends State<ProfilePage> {
           actions: [
             TextButton(
               onPressed: busy ? null : () => Navigator.pop(dialogContext),
-              child: const Text('إلغاء'),
+              child: const Text('Cancel'),
             ),
             FilledButton(
               onPressed: busy
@@ -3183,7 +3215,7 @@ class _ProfilePageState extends State<ProfilePage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () async {
@@ -3263,7 +3295,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   FilledButton.icon(
                     onPressed: reload,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('إعادة المحاولة'),
+                    label: const Text('Retry'),
                   ),
                 ],
               ),
