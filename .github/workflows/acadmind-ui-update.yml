@@ -1,4 +1,5 @@
 name: AcadMind UI Update
+# Applies the owner-controlled navigation and English UI bootstrap on push.
 
 on:
   push:
