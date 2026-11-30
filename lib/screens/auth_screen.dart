@@ -32,9 +32,9 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
 
   Future<void> submit() async {
     if (email.text.trim().isEmpty || password.text.length < 6) {
-      message('اكتب البريد الإلكتروني وكلمة مرور من 6 أحرف على الأقل'); return;
+      message('Enter an email address and a password of at least 6 characters'); return;
     }
-    if (register && fullName.text.trim().isEmpty) { message('اكتب اسمك بالكامل'); return; }
+    if (register && fullName.text.trim().isEmpty) { message('Enter your full name'); return; }
     setState(() => busy = true);
     try {
       if (register) {
@@ -42,21 +42,21 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
           email: email.text.trim(), password: password.text,
           data: {'full_name': fullName.text.trim()},
         );
-        if (response.session == null) { message('تم إنشاء الحساب. سجّل الدخول للمتابعة.'); return; }
+        if (response.session == null) { message('Account created. Sign in to continue.'); return; }
       } else {
         final response = await supabase.auth.signInWithPassword(email: email.text.trim(), password: password.text);
-        if (response.session == null) { message('لم تُنشأ جلسة. راجع بيانات الدخول وحاول مرة أخرى.'); return; }
+        if (response.session == null) { message('No session was created. Check your credentials and try again.'); return; }
       }
       openApp();
     } on AuthException catch (e) {
       final value = e.message.toLowerCase();
       if (value.contains('email not confirmed') || value.contains('email_not_confirmed')) {
-        message('تعذر تسجيل الدخول. تأكد من البريد الإلكتروني وكلمة المرور.');
+        message('Unable to sign in. Check your email and password.');
       } else if (value.contains('invalid login credentials')) {
-        message('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+        message('Incorrect email or password.');
       } else { message(e.message); }
     } catch (_) {
-      message('تعذر الاتصال. تأكد من الإنترنت وحاول مرة أخرى.');
+      message('Connection failed. Check your internet connection and try again.');
     } finally { if (mounted) setState(() => busy = false); }
   }
 
@@ -65,24 +65,24 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
     setState(() => busy = true);
     try {
       final response = await supabase.auth.signInAnonymously();
-      if (response.session == null) { message('لم يتم إنشاء جلسة للضيف. راجع إعدادات الدخول كضيف.'); return; }
+      if (response.session == null) { message('Guest session could not be created. Check guest sign-in settings.'); return; }
       openApp();
     } on AuthException catch (e) {
       final value = e.message.toLowerCase();
       if (value.contains('anonymous') || value.contains('disabled') || value.contains('not enabled')) {
-        message('الدخول كضيف يحتاج تفعيل Anonymous Sign-ins من إعدادات Supabase.');
+        message('Guest access requires Anonymous Sign-ins to be enabled in Supabase.');
       } else { message(e.message); }
-    } catch (_) { message('تعذر الدخول كضيف. تأكد من اتصال الإنترنت وحاول مرة أخرى.'); }
+    } catch (_) { message('Unable to continue as guest. Check your internet connection and try again.'); }
     finally { if (mounted) setState(() => busy = false); }
   }
 
   Future<void> resetPassword() async {
-    if (email.text.trim().isEmpty) { message('اكتب بريدك الإلكتروني أولاً'); return; }
+    if (email.text.trim().isEmpty) { message('Enter your email address first'); return; }
     try {
       await supabase.auth.resetPasswordForEmail(email.text.trim());
-      message('لو البريد مسجل، هتوصلك رسالة استعادة كلمة المرور.');
+      message('If the email is registered, you will receive a password reset message.');
     } on AuthException catch (e) { message(e.message); }
-    catch (_) { message('تعذر إرسال رسالة الاستعادة. حاول مرة أخرى.'); }
+    catch (_) { message('Unable to send the reset email. Try again.'); }
   }
 
   @override
@@ -116,9 +116,9 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
                     ])),
                   ]),
                   const SizedBox(height: 35),
-                  const Text('كل بداية ذكية، تبدأ من هنا.', style: TextStyle(color: Color(0xFF222342), fontSize: 27, height: 1.35, fontWeight: FontWeight.w900)),
+                  const Text('Every smart journey starts here.', style: TextStyle(color: Color(0xFF222342), fontSize: 27, height: 1.35, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 8),
-                  Text('نظّم دراستك، تابع محاضراتك، واستعن بالذكاء الاصطناعي في رحلتك الجامعية.',
+                  Text('Organize your studies, track your classes, and use AI throughout your university journey.',
                     style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13, height: 1.8)),
                   const SizedBox(height: 25),
                   Container(padding: const EdgeInsets.all(21),
@@ -127,22 +127,22 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
                       boxShadow: [BoxShadow(color: const Color(0xFF222342).withValues(alpha: .045), blurRadius: 30, offset: const Offset(0, 12))]),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       AnimatedSwitcher(duration: const Duration(milliseconds: 220), child: Text(
-                        register ? 'إنشاء حساب جديد' : 'تسجيل الدخول',
+                        register ? 'Create a new account' : 'Sign in',
                         key: ValueKey(register), style: const TextStyle(color: Color(0xFF252643), fontSize: 20, fontWeight: FontWeight.w900))),
                       const SizedBox(height: 6),
-                      Text(register ? 'ابدأ رحلتك الدراسية مع AcadMind.' : 'أهلاً بعودتك. كمّل من حيث توقفت.',
+                      Text(register ? 'Start your academic journey with AcadMind.' : 'Welcome back. Continue where you left off.',
                         style: const TextStyle(color: Color(0xFF85899E), fontSize: 12)),
                       if (register) ...[
                         const SizedBox(height: 19),
-                        _AuthField(controller: fullName, label: 'الاسم بالكامل', icon: Icons.person_outline_rounded, textInputAction: TextInputAction.next),
+                        _AuthField(controller: fullName, label: 'Full name', icon: Icons.person_outline_rounded, textInputAction: TextInputAction.next),
                       ],
                       const SizedBox(height: 14),
-                      _AuthField(controller: email, label: 'البريد الإلكتروني', icon: Icons.alternate_email_rounded,
+                      _AuthField(controller: email, label: 'Email', icon: Icons.alternate_email_rounded,
                         keyboardType: TextInputType.emailAddress, textDirection: TextDirection.ltr, textAlign: TextAlign.left, textInputAction: TextInputAction.next),
                       const SizedBox(height: 13),
                       TextField(controller: password, obscureText: obscure, textDirection: TextDirection.ltr, textAlign: TextAlign.left,
                         textInputAction: TextInputAction.done, onSubmitted: (_) => submit(),
-                        decoration: InputDecoration(labelText: 'كلمة المرور', prefixIcon: const Icon(Icons.lock_outline_rounded),
+                        decoration: InputDecoration(labelText: 'Password', prefixIcon: const Icon(Icons.lock_outline_rounded),
                           suffixIcon: IconButton(onPressed: () => setState(() => obscure = !obscure),
                             icon: Icon(obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined)))),
                       const SizedBox(height: 19),
@@ -152,12 +152,12 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                         child: busy
                           ? const SizedBox(width: 21, height: 21, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : Text(register ? 'إنشاء الحساب' : 'دخول إلى حسابي', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)))),
+                          : Text(register ? 'Create account' : 'Sign in to my account', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)))),
                       if (!register) ...[
-                        Align(alignment: Alignment.center, child: TextButton(onPressed: busy ? null : resetPassword, child: const Text('نسيت كلمة المرور؟'))),
+                        Align(alignment: Alignment.center, child: TextButton(onPressed: busy ? null : resetPassword, child: const Text('نسيت Password؟'))),
                         Row(children: [
                           const Expanded(child: Divider(color: Color(0xFFE9EAF1))),
-                          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('أو', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11))),
+                          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('OR', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11))),
                           const Expanded(child: Divider(color: Color(0xFFE9EAF1))),
                         ]),
                         const SizedBox(height: 12),
@@ -167,12 +167,12 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
                             side: const BorderSide(color: Color(0xFFDCDCF2)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                           child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                             Icon(Icons.person_outline_rounded, size: 19), SizedBox(width: 9),
-                            Text('تجربة التطبيق كضيف', style: TextStyle(fontWeight: FontWeight.w700)),
+                            Text('Continue as guest', style: TextStyle(fontWeight: FontWeight.w700)),
                           ]))),
                       ],
                       const SizedBox(height: 12),
                       TextButton(onPressed: busy ? null : () => setState(() => register = !register),
-                        child: Text(register ? 'لديك حساب بالفعل؟ سجّل الدخول' : 'مستخدم جديد؟ أنشئ حسابك',
+                        child: Text(register ? 'Already have an account? Sign in' : 'New here? Create an account',
                           style: const TextStyle(fontWeight: FontWeight.w700))),
                     ]),
                   ),
@@ -180,7 +180,7 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
                   const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Icon(Icons.shield_outlined, size: 14, color: Color(0xFF9A9EB0)),
                     SizedBox(width: 6),
-                    Text('حسابك وبياناتك الأكاديمية في أمان', style: TextStyle(color: Color(0xFF9A9EB0), fontSize: 10)),
+                    Text('Your account and academic data are secure', style: TextStyle(color: Color(0xFF9A9EB0), fontSize: 10)),
                   ]),
                 ]),
               ),
