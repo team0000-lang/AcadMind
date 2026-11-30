@@ -16,7 +16,7 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
   bool _owner = false;
   int _range = 0;
   bool _showInactive = false;
-  final _ranges = const ['القادمة', 'هذا الأسبوع', 'هذا الشهر'];
+  final _ranges = const ['Upcoming', 'This week', 'This month'];
 
   @override
   void initState() {
@@ -99,11 +99,11 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('المركز الأكاديمي'),
+        title: const Text('Academic Hub'),
         actions: [
           IconButton(
             onPressed: _refresh,
-            tooltip: 'تحديث',
+            tooltip: 'Refresh',
             icon: const Icon(Icons.refresh_rounded),
           ),
           if (_owner)
@@ -112,7 +112,7 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
                 _showInactive = !_showInactive;
                 _eventsFuture = _loadEvents();
               }),
-              tooltip: _showInactive ? 'عرض النشطة' : 'عرض المعطلة',
+              tooltip: _showInactive ? 'Show active' : 'Show inactive',
               icon: Icon(
                 _showInactive
                     ? Icons.visibility_rounded
@@ -122,7 +122,7 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
           if (_owner)
             IconButton(
               onPressed: _createEvent,
-              tooltip: 'إضافة حدث',
+              tooltip: 'Add event',
               icon: const Icon(Icons.add_circle_outline_rounded),
             ),
         ],
@@ -144,16 +144,16 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
                     isScrollable: true,
                     tabs: [
                       Tab(
-                        text: 'التقويم',
+                        text: 'Calendar',
                         icon: Icon(Icons.calendar_month_rounded),
                       ),
                       Tab(
-                        text: 'الامتحانات',
+                        text: 'Exams',
                         icon: Icon(Icons.assignment_late_outlined),
                       ),
-                      Tab(text: 'الواجبات', icon: Icon(Icons.task_alt_rounded)),
-                      Tab(text: 'تقدمي', icon: Icon(Icons.insights_rounded)),
-                      Tab(text: 'تدريب', icon: Icon(Icons.quiz_outlined)),
+                      Tab(text: 'Assignments', icon: Icon(Icons.task_alt_rounded)),
+                      Tab(text: 'My Progress', icon: Icon(Icons.insights_rounded)),
+                      Tab(text: 'Practice', icon: Icon(Icons.quiz_outlined)),
                     ],
                   ),
                 ),
@@ -163,7 +163,7 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
                       _calendar(all),
                       _eventsList(
                         _filter(all, 'exam') + _filter(all, 'quiz'),
-                        'لا توجد امتحانات قادمة',
+                        'No upcoming exams',
                       ),
                       _AssignmentList(
                         events: _filter(all, 'assignment') +
@@ -198,7 +198,7 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
             onSelectionChanged: (value) => setState(() => _range = value.first),
           ),
         ),
-        Expanded(child: _eventsList(events, 'لا توجد أحداث في هذه الفترة')),
+        Expanded(child: _eventsList(events, 'No events in this period')),
       ],
     );
   }
@@ -207,7 +207,7 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
     if (events.isEmpty)
       return _EmptyState(
         message: empty,
-        action: _owner ? 'أضف حدثاً من زر +' : null,
+        action: _owner ? 'Add an event using the + button' : null,
       );
     events.sort((a, b) => _date(a).compareTo(_date(b)));
     return ListView.separated(
@@ -233,7 +233,7 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
     } catch (_) {
       if (mounted)
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('تعذر تحديث الحدث')));
+            .showSnackBar(const SnackBar(content: Text('تعذر Refresh الحدث')));
     }
   }
 
@@ -271,7 +271,7 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
     if (!mounted) return;
     if (years.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('أضف سنة دراسية وفعّل إعدادها أولاً')),
+        const SnackBar(content: Text('أضف سنة دراسية وفعّل إعدادها ORلاً')),
       );
       return;
     }
@@ -302,7 +302,7 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(existing == null ? 'إضافة حدث أكاديمي' : 'تعديل الحدث'),
+          title: Text(existing == null ? 'Add event أكاديمي' : 'Edit event'),
           content: SizedBox(
             width: 480,
             child: SingleChildScrollView(
@@ -311,27 +311,27 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
                 children: [
                   TextField(
                     controller: title,
-                    decoration: const InputDecoration(labelText: 'العنوان *'),
+                    decoration: const InputDecoration(labelText: 'Title *'),
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     value: type,
-                    decoration: const InputDecoration(labelText: 'النوع'),
+                    decoration: const InputDecoration(labelText: 'Type'),
                     items: const [
-                      DropdownMenuItem(value: 'exam', child: Text('امتحان')),
+                      DropdownMenuItem(value: 'exam', child: Text('Exam')),
                       DropdownMenuItem(
                         value: 'quiz',
-                        child: Text('اختبار قصير'),
+                        child: Text('Quiz'),
                       ),
                       DropdownMenuItem(
                         value: 'assignment',
-                        child: Text('واجب'),
+                        child: Text('Assignment'),
                       ),
                       DropdownMenuItem(
                         value: 'deadline',
-                        child: Text('موعد تسليم'),
+                        child: Text('Due date'),
                       ),
-                      DropdownMenuItem(value: 'event', child: Text('فعالية')),
+                      DropdownMenuItem(value: 'event', child: Text('Event')),
                       DropdownMenuItem(value: 'lecture', child: Text('محاضرة')),
                     ],
                     onChanged: (v) => setDialogState(() => type = v ?? 'exam'),
@@ -340,7 +340,7 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
                   DropdownButtonFormField<String>(
                     value: yearId,
                     decoration: const InputDecoration(
-                      labelText: 'السنة الدراسية المستهدفة',
+                      labelText: 'Target academic year',
                     ),
                     items: [
                       for (final y in years)
@@ -358,12 +358,12 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
                   DropdownButtonFormField<String?>(
                     value: groupId,
                     decoration: const InputDecoration(
-                      labelText: 'المجموعة (اختياري — كل المجموعات)',
+                      labelText: 'Group (Selectي — كل Groups)',
                     ),
                     items: [
                       const DropdownMenuItem<String?>(
                         value: null,
-                        child: Text('كل المجموعات'),
+                        child: Text('كل Groups'),
                       ),
                       for (final g in groups.where(
                         (g) => g['academic_year_id'].toString() == yearId,
@@ -382,12 +382,12 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
                   DropdownButtonFormField<String?>(
                     value: sectionId,
                     decoration: const InputDecoration(
-                      labelText: 'الشعبة (اختياري — كل الشعب)',
+                      labelText: 'Section (optional — all sections)',
                     ),
                     items: [
                       const DropdownMenuItem<String?>(
                         value: null,
-                        child: Text('كل الشعب'),
+                        child: Text('All sections'),
                       ),
                       for (final s in sections.where(
                         (s) =>
@@ -407,12 +407,12 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
                   DropdownButtonFormField<String?>(
                     value: subjectId,
                     decoration: const InputDecoration(
-                      labelText: 'المادة (اختياري)',
+                      labelText: 'Subject (optional)',
                     ),
                     items: [
                       const DropdownMenuItem<String?>(
                         value: null,
-                        child: Text('بدون مادة'),
+                        child: Text('No subject'),
                       ),
                       for (final s in subjects.where(
                         (s) =>
@@ -435,7 +435,7 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.event),
                     title: Text('${_format(start)} — ${_clock(start)}'),
-                    subtitle: const Text('تاريخ ووقت البداية'),
+                    subtitle: const Text('Start date and time'),
                     onTap: () async {
                       final date = await showDatePicker(
                         context: context,
@@ -468,7 +468,7 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.event_available),
                     title: Text('${_format(end)} — ${_clock(end)}'),
-                    subtitle: const Text('النهاية (اختيارية)'),
+                    subtitle: const Text('End time (optional)'),
                     onTap: () async {
                       final date = await showDatePicker(
                         context: context,
@@ -499,30 +499,30 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
                   ),
                   TextField(
                     controller: location,
-                    decoration: const InputDecoration(labelText: 'المكان'),
+                    decoration: const InputDecoration(labelText: 'Location'),
                   ),
                   const SizedBox(height: 8),
                   TextField(
                     controller: description,
                     minLines: 2,
                     maxLines: 4,
-                    decoration: const InputDecoration(labelText: 'التفاصيل'),
+                    decoration: const InputDecoration(labelText: 'Details'),
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<int>(
                     value: reminder,
-                    decoration: const InputDecoration(labelText: 'تذكير'),
+                    decoration: const InputDecoration(labelText: 'Reminder'),
                     items: const [
-                      DropdownMenuItem(value: 0, child: Text('بدون تذكير')),
-                      DropdownMenuItem(value: 10, child: Text('قبل 10 دقائق')),
-                      DropdownMenuItem(value: 60, child: Text('قبل ساعة')),
-                      DropdownMenuItem(value: 1440, child: Text('قبل يوم')),
+                      DropdownMenuItem(value: 0, child: Text('بدون Reminder')),
+                      DropdownMenuItem(value: 10, child: Text('10 minutes before')),
+                      DropdownMenuItem(value: 60, child: Text('1 hour before')),
+                      DropdownMenuItem(value: 1440, child: Text('1 day before')),
                     ],
                     onChanged: (v) => setDialogState(() => reminder = v ?? 0),
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'يظهر الحدث للطلاب النشطين المطابقين للسنة والمجموعة والشعبة المحددة.',
+                    'يظهر الحدث للطلاب النشطين المطابقين للسنة وGroup والشعبة المحددة.',
                     style: TextStyle(fontSize: 11),
                   ),
                 ],
@@ -532,7 +532,7 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('إلغاء'),
+              child: const Text('Cancel'),
             ),
             FilledButton(
               onPressed: () async {
@@ -583,13 +583,13 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text(
-                          'تعذر حفظ الحدث. تحقق من إعداد السنة الدراسية وصلاحيات المالك.',
+                          'تعذر Save الحدث. تحقق من إعداد Academic year وصلاحيات المالك.',
                         ),
                       ),
                     );
                 }
               },
-              child: const Text('حفظ'),
+              child: const Text('Save'),
             ),
           ],
         ),
@@ -608,25 +608,25 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('تسجيل جلسة مذاكرة'),
+        title: const Text('Log study session'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: title,
-              decoration: const InputDecoration(labelText: 'ماذا ذاكرت؟'),
+              decoration: const InputDecoration(labelText: 'What did you study?'),
             ),
             TextField(
               controller: minutes,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'المدة بالدقائق'),
+              decoration: const InputDecoration(labelText: 'Duration in minutes'),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () async {
@@ -645,11 +645,11 @@ class _AcademicHubPageState extends State<AcademicHubPage> {
               } catch (_) {
                 if (context.mounted)
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('تعذر تسجيل الجلسة')),
+                    const SnackBar(content: Text('تعذر Log الجلسة')),
                   );
               }
             },
-            child: const Text('تسجيل'),
+            child: const Text('Log'),
           ),
         ],
       ),
@@ -812,7 +812,7 @@ class _EventCard extends StatelessWidget {
                       ),
                     if ((event['location'] ?? '').toString().isNotEmpty)
                       Text(
-                        'المكان: ${event['location']}',
+                        'Location: ${event['location']}',
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 11,
@@ -884,7 +884,7 @@ class _AssignmentListState extends State<_AssignmentList> {
       if (mounted)
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('تعذر حفظ حالة الواجب')));
+        ).showSnackBar(const SnackBar(content: Text('تعذر Save حالة الAssignment')));
     }
   }
 
@@ -896,7 +896,7 @@ class _AssignmentListState extends State<_AssignmentList> {
             return const Center(child: CircularProgressIndicator());
           }
           if (widget.events.isEmpty) {
-            return const _EmptyState(message: 'لا توجد واجبات قادمة');
+            return const _EmptyState(message: 'لا توجد Assignmentات قادمة');
           }
           final statuses = snapshot.data ?? const <String, String>{};
           return ListView(
@@ -1041,7 +1041,7 @@ class _ProgressViewState extends State<_ProgressView> {
                 children: [
                   Expanded(
                     child: _MetricCard(
-                      label: 'واجبات مكتملة',
+                      label: 'Assignmentات مكتملة',
                       value:
                           '${metrics.completedAssignments} / ${metrics.totalAssignments}',
                       icon: Icons.task_alt_rounded,
@@ -1059,7 +1059,7 @@ class _ProgressViewState extends State<_ProgressView> {
               ),
               const SizedBox(height: 10),
               _MetricCard(
-                label: 'أداء الاختبارات المسجلة',
+                label: 'أداء الQuizzes المسجلة',
                 value: metrics.quizPercent == null
                     ? 'لا توجد نتائج بعد'
                     : '${metrics.quizPercent!.toStringAsFixed(0)}%',
@@ -1077,7 +1077,7 @@ class _ProgressViewState extends State<_ProgressView> {
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.hourglass_bottom_rounded),
-                    title: Text('الامتحان القادم: ${exams.first['title']}'),
+                    title: Text('الExam القادم: ${exams.first['title']}'),
                     subtitle: Text(
                       '${DateTime.parse('${exams.first['starts_at']}').toLocal()}',
                     ),
@@ -1090,11 +1090,11 @@ class _ProgressViewState extends State<_ProgressView> {
                   if (mounted) setState(() => _data = _load());
                 },
                 icon: const Icon(Icons.add_task_rounded),
-                label: const Text('تسجيل جلسة مذاكرة'),
+                label: const Text('Log study session'),
               ),
               const SizedBox(height: 8),
               Text(
-                'تعرض هذه المؤشرات السجلات الفعلية لحسابك فقط؛ لا توجد درجات أو ساعات تقديرية.',
+                'تعرض هذه المؤشرات السجلات الفعلية لحسابك فقط؛ لا توجد درجات OR ساعات تقديرية.',
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 12,
@@ -1187,7 +1187,7 @@ class _ErrorState extends StatelessWidget {
           children: [
             const Icon(Icons.cloud_off_rounded, size: 42),
             const SizedBox(height: 12),
-            const Text('تعذر تحميل المركز الأكاديمي'),
+            const Text('تعذر تحميل Academic Hub'),
             const SizedBox(height: 10),
             FilledButton.icon(
               onPressed: onRetry,
