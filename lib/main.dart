@@ -28,8 +28,8 @@ class AcadMindApp extends StatelessWidget {
     builder: (context, _) => MaterialApp(
       title: 'AcadMind',
       debugShowCheckedModeBanner: false,
-      locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar'), Locale('en')],
+      locale: const Locale('en'),
+      supportedLocales: const [Locale('en')],
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
